@@ -176,16 +176,12 @@ to the end of the line.
 | `limit <min> <max>` | The axis rotates within those angles, in degrees. |
 | `fixed` | The axis does not rotate. |
 
-Any axis may end with a bare number, which is its friction.
+Any axis may end with a bare number, which is its friction; left off, it is `1`.
+A `fixed` axis is always frictionless and ignores the number.
 
 > [!IMPORTANT]
 > An axis you do not write is **locked**, not free. Only the axes named here can
 > move.
-
-> [!NOTE]
-> On a `free` or `limit` axis, omitted friction is `1`, not `0` - write an
-> explicit `0` for a frictionless axis. A `fixed` axis is always frictionless and
-> ignores the number.
 
 > [!CAUTION]
 > A bone may be named by several `$physicsjoint` lines, but naming the same axis
