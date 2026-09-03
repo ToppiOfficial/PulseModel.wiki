@@ -5,8 +5,8 @@ describes the model's entire collision file (`.phy`) in one block: the collision
 geometry, the ragdoll constraints, per-body mass and damping, and which bodies
 are allowed to collide with each other.
 
-It replaces stock QC's `$collisionmodel`, `$collisionjoints` and `$collisiontext`.
-There is no separate "joints" command - the compiler counts the bones the
+It replaces stock QC's `$collisionmodel` and `$collisionjoints` - and there is
+no separate "joints" command - the compiler counts the bones the
 collision geometry lands on and decides by itself whether the result is a single
 rigid body or a ragdoll.
 
