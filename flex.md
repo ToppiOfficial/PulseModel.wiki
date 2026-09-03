@@ -78,8 +78,8 @@ fails naming the one it could not find.
 
 > [!WARNING]
 > A morph can carry only one rule. If two `$flexrule` lines name the same morph,
-> the first one wins and the second is **silently ignored** - no warning, no
-> error.
+> the first one wins and the second is ignored with a warning - the compile still
+> succeeds, so watch for it in the output.
 
 The `$flexrule <morph> = ...` and stock's `%<morph> = ...` spellings are both
 accepted.
