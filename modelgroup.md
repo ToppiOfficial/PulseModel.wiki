@@ -84,7 +84,7 @@ The order of the `$modelgroup` commands is the body part index that
 group is the choice index. Reordering the script reorders both.
 
 > [!CAUTION]
-> `$meshsortorder` re-sorts body parts to control draw order. When it does, the
+> [`$meshsortorder`](meshsortorder) re-sorts body parts to control draw order. When it does, the
 > compiler prints the old -> new index mapping - any code calling `SetBodygroup`
 > with hardcoded indices has to be updated to match.
 
