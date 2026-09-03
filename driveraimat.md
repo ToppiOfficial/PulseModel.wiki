@@ -1,6 +1,6 @@
 # $driveraimat
 
-`$driveraimat` is a [.pulseqc command](Home) available in **PulseModel**. It
+`$driveraimat` is a .pulseqc command available in **PulseModel**. It
 makes a bone point at something: the engine rotates the bone at runtime so its
 aim vector faces a target, instead of taking that bone's rotation from animation.
 
@@ -47,9 +47,3 @@ holding it upright.
 > express, so a model converted from a `.vrd` that used a custom base position
 > needs `$proceduralbones` instead.
 
-## See also
-
-- [`$driverbone`](driverbone) - a helper bone posed from another bone's rotation
-- `$jigglebone` - bones driven by physics rather than aimed
-- `$proceduralbones` - the legacy `.vrd` file form
-- `$attachment` - defining the target an aim-at bone points to

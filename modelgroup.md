@@ -1,6 +1,6 @@
 # $modelgroup
 
-`$modelgroup` is a [.pulseqc command](Home) available in **PulseModel**. It
+`$modelgroup` is a .pulseqc command available in **PulseModel**. It
 declares one body part of the model and the meshes it can draw, replacing stock
 QC's `$body`, `$model` and `$bodygroup` with a single command. Every mesh it
 names must already exist as a [`$rendermesh`](rendermesh).
@@ -110,8 +110,3 @@ These fail the compile rather than being silently accepted:
 - A `mesh` line with no render mesh on it.
 - Naming one choice twice.
 
-## See also
-
-- [`$rendermesh`](rendermesh) - declares the meshes this command draws
-- `$modelgrouppreset` - a named combination of choices the engine can switch to
-- `$meshsortorder` - draw order for translucent surfaces; re-sorts body parts

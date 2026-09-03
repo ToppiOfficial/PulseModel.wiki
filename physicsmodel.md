@@ -1,6 +1,6 @@
 # $physicsmodel
 
-`$physicsmodel` is a [.pulseqc command](Home) available in **PulseModel**. It
+`$physicsmodel` is a .pulseqc command available in **PulseModel**. It
 describes the model's entire collision file (`.phy`) in one block: the collision
 geometry, the ragdoll constraints, per-body mass and damping, and which bodies
 are allowed to collide with each other.
@@ -242,8 +242,3 @@ two bones does not matter. Use it to stop limbs passing through the torso.
 > Every body is at least 1 kg. A `$mass` of 0 or less does not fail the compile,
 > it lands on that floor.
 
-## See also
-
-- [`$rendermesh`](rendermesh) - the meshes `fromrendermesh` and `excludemesh` name
-- `$surfaceprop` - the material the collision reports; collision mesh materials are ignored
-- `$contents`, `$jointcontents` - what the collision counts as for tracing

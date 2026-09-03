@@ -1,6 +1,6 @@
 # $hboxset
 
-`$hboxset` is a [.pulseqc command](Home) available in **PulseModel**. It declares
+`$hboxset` is a .pulseqc command available in **PulseModel**. It declares
 a named set of hitboxes - the boxes the game traces bullets and melee against.
 `$hitboxset` is accepted as the same command.
 
@@ -80,8 +80,3 @@ editing the block itself.
 > `$renamehboxset` only sees sets declared **above** it. Naming a set that has
 > not been declared yet is an error, not a rename that waits.
 
-## See also
-
-- `$definebone` - keeps a bone alive so a hitbox can still attach to it
-- `$transformbone` - moving a bone's bind pose; hitboxes are compensated to stay put
-- `$include` - sharing one hitbox block between models

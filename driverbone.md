@@ -1,6 +1,6 @@
 # $driverbone
 
-`$driverbone` is a [.pulseqc command](Home) available in **PulseModel**. It sets
+`$driverbone` is a .pulseqc command available in **PulseModel**. It sets
 up a **procedural bone**: a helper bone the engine poses by itself at runtime,
 interpolated between poses you author, driven by the rotation of another bone.
 
@@ -110,9 +110,3 @@ name must pose them.
 > warning** rather than refused, so a long hand-written list can silently lose
 > its tail.
 
-## See also
-
-- [`$driveraimat`](driveraimat) - a bone that points at a target instead
-- `$jigglebone` - bones driven by physics rather than by another bone
-- `$proceduralbones` - the legacy `.vrd` file form
-- `$definebone` - keeps a helper bone alive when nothing is weighted to it

@@ -1,6 +1,6 @@
 # $rendermesh
 
-`$rendermesh` is a [.pulseqc command](Home) available in **PulseModel**. It loads
+`$rendermesh` is a .pulseqc command available in **PulseModel**. It loads
 a mesh source file (`.dmx`, `.smd` or `.fbx`) and gives it a name the rest of the
 script can refer to. It does not draw anything on its own - a
 [`$modelgroup`](modelgroup) has to reference the name before the mesh reaches the
@@ -197,9 +197,3 @@ so nothing is listed. The controller name defaults to the file's basename.
 > [!WARNING]
 > SMD only, and `$vta` and `$vca` cannot both be used on one mesh.
 
-## See also
-
-- [`$modelgroup`](modelgroup) - draws these meshes and makes them switchable
-- `$datamodeljoints`, `$datamodelflexes` - importing DMX bone markup and the flex rig
-- `$wrinklescale` - applied to every `$rendermesh` declared after it
-- `$lod` - per-distance detail, including `replacemodel` pointing at a `$rendermesh`
