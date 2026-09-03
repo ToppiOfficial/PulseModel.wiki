@@ -1,0 +1,131 @@
+# Conditionals
+
+`$if`, `$elif`, `$ifdef` and `$ifndef` are .pulseqc commands available in
+**PulseModel**. They compile part of a script only when a condition holds, so one
+script can cover several models, several games, or a debug and a release build
+without being copied and edited.
+
+They work on **script variables** - the names `$definevariable` sets, or that the
+command line passes in. The branch that wins is compiled exactly as if it had
+been typed in place of the `$if`; the branches that lose are skipped entirely and
+never read.
+
+## Syntax
+
+```
+$if <condition> {
+    ...
+}
+$elif <condition> {
+    ...
+}
+$else {
+    ...
+}
+
+$ifdef <variable> {
+    ...
+}
+
+$ifndef <variable> {
+    ...
+}
+```
+
+Every clause takes a `{ }` block. There is no `$endif` - the closing brace ends
+the clause. `$elif` and `$else` are optional, may follow any of the three
+openers, and can be chained as far as needed.
+
+Blocks may contain any commands, including other conditionals.
+
+## $if - test a value
+
+`$if` evaluates a condition made of variables, values and operators.
+
+A bare word is read as a **variable name**. A quoted string, a number, or
+anything produced by a `$name$` expansion is read as a **value**.
+
+| Operator | Meaning |
+|---|---|
+| `==` `!=` | Equal, not equal. |
+| `>` `<` `>=` `<=` | Ordering. |
+| `&&` | Both sides true. |
+| `\|\|` | Either side true. |
+
+A condition with no operator is just a truth test of the value: `0`, `false` and
+an empty string are false, anything else is true.
+
+If both sides of a comparison are numbers they are compared numerically,
+otherwise they are compared as text.
+
+```
+$definevariable game "l4d2"
+$definevariable lods 3
+
+$if game == "l4d2" {
+    $vtxformat 0
+}
+$elif game == "sfm" {
+    $vtxformat 1
+}
+$else {
+    $vtxformat 0
+}
+
+$if lods > 2 && game != "sfm" {
+    $lod 20 { replacemodel body body_lod1 }
+}
+```
+
+> [!IMPORTANT]
+> Operators need a space on each side. `game=="l4d2"` is read as a single word
+> and fails with "an operator needs a space on each side" - write
+> `game == "l4d2"`.
+
+> [!NOTE]
+> Text comparison is case-sensitive, as are variable names themselves. `"L4D2"`
+> and `"l4d2"` are different values.
+
+Parentheses are not supported in a condition. Where grouping is needed, split the
+test across nested `$if` blocks.
+
+## $ifdef and $ifndef - test for existence
+
+```
+$ifdef <variable> { ... }
+$ifndef <variable> { ... }
+```
+
+`$ifdef` runs its block when the variable exists at all; `$ifndef` when it does
+not. Both take one bare variable name and nothing else - a comparison belongs
+under `$if`.
+
+```
+$ifndef surfaceprop {
+    $definevariable surfaceprop "flesh"
+}
+
+$ifdef debug_hitboxes {
+    $include "shared/debug_hitboxes.pulseqc"
+}
+```
+
+This is the usual way to give a variable a default without overwriting one the
+command line already provided.
+
+> [!IMPORTANT]
+> `$ifdef` asks whether the variable **exists**, not whether it is true. A
+> variable set to `0`, `false` or an empty string is still defined, so `$ifdef`
+> takes its branch. Use `$if` to test the value.
+
+## What gets checked, and when
+
+A variable used in a condition must already be defined above that line, or the
+compile fails naming it. Every clause's condition in a chain is checked even
+after an earlier one has won, so a typo in a later `$elif` is still reported.
+
+> [!NOTE]
+> Only conditions are checked that way. The **contents** of a branch that loses
+> are never read at all - undefined variables, unknown commands and missing files
+> inside a skipped block cost nothing and report nothing. A block only fails once
+> its condition actually selects it.
