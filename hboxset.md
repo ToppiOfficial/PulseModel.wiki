@@ -76,6 +76,9 @@ Renames a set that has already been declared. It exists so a shared hitbox block
 pulled in with `$include` can be reused under a different set name without
 editing the block itself.
 
+It also applies to a set imported by `$datamodeljoints`, which arrives under
+whatever name the DMX gave it.
+
 > [!IMPORTANT]
 > `$renamehboxset` only sees sets declared **above** it. Naming a set that has
 > not been declared yet is an error, not a rename that waits.
