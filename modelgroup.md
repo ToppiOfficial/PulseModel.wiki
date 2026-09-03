@@ -26,9 +26,8 @@ choice, in the order written; `blank` is a choice that draws nothing. Listing
 several render meshes on one line draws them as a single model, so meshes can be
 mixed and matched without exporting a combined file per combination.
 
-> [!NOTE]
-> `blank` needs the `{ }` form. A single-choice inline part with nothing to draw
-> is meaningless and is rejected.
+`blank` needs the `{ }` form - a single-choice inline part with nothing to draw
+is meaningless and is rejected.
 
 ## Example
 
@@ -103,13 +102,13 @@ into one so a single flex drives both halves.
 
 ## Errors
 
-> [!CAUTION]
-> These fail the compile rather than being silently accepted:
-> - Two `$modelgroup` blocks sharing a name.
-> - A mesh name that no `$rendermesh` declared.
-> - The same render mesh listed twice on one `mesh` line.
-> - A `mesh` line with no render mesh on it.
-> - Naming one choice twice.
+These fail the compile rather than being silently accepted:
+
+- Two `$modelgroup` blocks sharing a name.
+- A mesh name that no `$rendermesh` declared.
+- The same render mesh listed twice on one `mesh` line.
+- A `mesh` line with no render mesh on it.
+- Naming one choice twice.
 
 ## See also
 

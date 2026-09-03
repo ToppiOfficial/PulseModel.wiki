@@ -44,10 +44,9 @@ plain words with no `$`.
 Surface properties come from the model's `$surfaceprop`; the materials on the
 collision geometry are ignored and never reach the model.
 
-> [!WARNING]
-> `$physicsshape`, `$physicsjoint`, `$physicsmarkup`, `$physicscollide` and
-> `$physicsnocollide` only exist inside `$physicsmodel`. Written at top level
-> they are a compile error.
+`$physicsshape`, `$physicsjoint`, `$physicsmarkup`, `$physicscollide` and
+`$physicsnocollide` exist only inside `$physicsmodel`; at top level they are a
+compile error.
 
 ## Example
 
@@ -122,13 +121,9 @@ Framing is applied as scale, then rotation, then translation.
 | `singlejoint` | Pins every piece onto `parentbone`, whatever it was rigged to. |
 | `singlehull` | Keeps only `parentbone`'s share of the mesh and drops the rest. |
 
-> [!IMPORTANT]
-> `singlejoint` and `singlehull` require `parentbone`. Without it the compile
-> fails.
-
-> [!NOTE]
-> A collision mesh modelled as one solid piece will not become a ragdoll - the
-> geometry has to be rigged per bone and imported with `perjoint`.
+`singlejoint` and `singlehull` both require `parentbone`. A collision mesh
+modelled as one solid piece cannot become a ragdoll either way - the geometry has
+to be rigged per bone and imported with `perjoint`.
 
 ### Options for fromrender
 
@@ -179,13 +174,9 @@ to the end of the line.
 Any axis may end with a bare number, which is its friction; left off, it is `1`.
 A `fixed` axis is always frictionless and ignores the number.
 
-> [!IMPORTANT]
-> An axis you do not write is **locked**, not free. Only the axes named here can
-> move.
-
-> [!CAUTION]
-> A bone may be named by several `$physicsjoint` lines, but naming the same axis
-> twice is an error rather than a silent overwrite.
+Only the axes named here move: an axis you do not write is locked. A bone may be
+named by several `$physicsjoint` lines, but naming the same axis twice is an
+error rather than a silent overwrite.
 
 ## $physicsmarkup
 
@@ -207,9 +198,8 @@ here.
 | `skip` | This bone gets no physics body at all. |
 | `mergeinto <bone>` | Folds this bone's geometry into another body. |
 
-> [!CAUTION]
-> `skip` and `mergeinto` on one bone is an error - pick one. Writing the same
-> field twice for a bone is also an error.
+`skip` and `mergeinto` on one bone is an error - pick one - as is writing the
+same field twice for a bone.
 
 ## $physicscollide and $physicsnocollide
 

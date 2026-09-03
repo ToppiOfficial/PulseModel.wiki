@@ -52,13 +52,9 @@ $modelgroup headwear {
 This loads three meshes, draws the body and head together as the model's base,
 and makes the hat a switchable bodygroup.
 
-> [!NOTE]
-> Every `$rendermesh` gets its own private copy of the file. Two entries can
-> point at the same source with different options and neither affects the other.
-
-> [!WARNING]
-> A second `$rendermesh` using an existing name is a compile error, not an
-> override.
+Every `$rendermesh` gets its own private copy of the file, so two entries can
+point at the same source with different options and neither affects the other. A
+second entry reusing an existing name is a compile error, not an override.
 
 ## Options
 
@@ -81,9 +77,8 @@ $rendermesh head "meshes/character.dmx" {
 }
 ```
 
-> [!CAUTION]
-> A listed name that matches nothing in the file is a compile error, so typos
-> cannot pass silently.
+A listed name that matches nothing in the file is a compile error, so typos
+cannot pass silently.
 
 > [!WARNING]
 > DMX and FBX only. An SMD groups its triangles by material and has no named
@@ -118,10 +113,9 @@ shared skeleton export gives each body part the full rig.
 | `tree` | Keeps the parent chain above each skinned bone, so the hierarchy stays intact. |
 | `aggressive` | Keeps only bones that are actually skinned; a dropped parent's transform is folded into what remains below it. |
 
-> [!NOTE]
-> This adds to the compiler's own bone collapse rather than replacing it. Bones
-> kept alive by attachments, hitboxes, `$definebone` or `$donotcollapse` survive
-> as usual.
+This adds to the compiler's own bone collapse rather than replacing it. Bones
+kept alive by attachments, hitboxes, `$definebone` or `$donotcollapse` survive as
+usual.
 
 ### $weld
 
@@ -183,9 +177,8 @@ $rendermesh head "meshes/head.smd" {
 }
 ```
 
-> [!IMPORTANT]
-> A `.vta` file does not name its shapes, so every shape must be named here and
-> picked by frame index. A `flex` line without `frame <index>` is an error.
+A `.vta` file does not name its shapes, so every shape must be named here and
+picked by frame index. A `flex` line without `frame <index>` is an error.
 
 > [!WARNING]
 > SMD only - a DMX carries its own delta shapes. `$vta` also conflicts with
