@@ -55,7 +55,7 @@ visor drawn as one model.
 
 ## Choice names
 
-The name shown in SFM and HLMV for each choice comes from, in order:
+The name shown in SFM for each choice comes from, in order:
 
 1. `name <display>`, written anywhere on the line.
 2. A leading word on a `mesh` line that is not a `$rendermesh` name.
