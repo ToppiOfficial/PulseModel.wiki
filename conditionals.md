@@ -1,9 +1,9 @@
 # Conditionals
 
-`$if`, `$elif`, `$ifdef` and `$ifndef` are .pulseqc commands available in
-**PulseModel**. They compile part of a script only when a condition holds, so one
-script can cover several models, several games, or a debug and a release build
-without being copied and edited.
+`$if`, `$elif`, `$ifdef`, `$ifndef` and `$switch` are .pulseqc commands available
+in **PulseModel**. They compile part of a script only when a condition holds, so
+one script can cover several models, several games, or a debug and a release
+build without being copied and edited.
 
 They work on **script variables** - the names `$definevariable` sets, or that the
 command line passes in. The branch that wins is compiled exactly as if it had
@@ -117,6 +117,53 @@ command line already provided.
 > `$ifdef` asks whether the variable **exists**, not whether it is true. A
 > variable set to `0`, `false` or an empty string is still defined, so `$ifdef`
 > takes its branch. Use `$if` to test the value.
+
+## $switch - pick one of several values
+
+```
+$switch <variable> {
+    $case <value> {
+        ...
+    }
+    ...
+    $default {
+        ...
+    }
+}
+```
+
+Compiles the one `$case` whose value matches the variable, or the `$default` when
+none does. It is the readable form of a long `$if`/`$elif` chain that keeps
+testing the same variable.
+
+```
+$switch game {
+    $case "l4d2" {
+        $vtxformat 0
+        $surfaceprop "flesh"
+    }
+    $case "tf2" {
+        $vtxformat 0
+    }
+    $case "sfm" {
+        $vtxformat 1
+    }
+    $default {
+    }
+}
+```
+
+The variable is written as a bare name, and it has to be defined above the
+`$switch`. Only one `$case` ever runs - there is no fall-through between them.
+
+> [!IMPORTANT]
+> A `$default` block is required, even an empty one. Saying what happens when
+> nothing matches is deliberate, so a value nobody planned for cannot slip
+> through unnoticed.
+
+> [!NOTE]
+> A `$case` is a label, not a condition: the match is exact text, so `1` does not
+> match `1.0` and `"L4D2"` does not match `"l4d2"`.
 
 ## What gets checked, and when
 
