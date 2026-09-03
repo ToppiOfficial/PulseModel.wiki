@@ -17,6 +17,7 @@ put them relative to `$rendermesh` does not matter.
 - [`$flexrule`](#flexrule) - drive a morph from an expression
 - [`$flexlocalvar`](#flexlocalvar) - a named intermediate value
 - [`$flexcorrective`](#flexcorrective) - a morph that fires when several controls are up
+- [`$flexdominate`](#flexdominate) - controls that suppress a morph as they rise
 - [`$morphsplitstereo`](#morphsplitstereo) - split one morph into left and right halves
 
 ---
@@ -130,6 +131,37 @@ At least two controls are required. For a morph driven by a single control, use
 This is the hand-written equivalent of what a DMX combination operator produces,
 so a face rig imported with `$datamodelflexes` already has its correctives and
 does not need these lines.
+
+---
+
+## $flexdominate
+
+```
+$flexdominate <morph> <dominator> [<dominator>...]
+```
+
+The opposite of a corrective: the listed controls **suppress** the morph as they
+rise. Use it where two shapes fight over the same geometry and one should win - a
+phoneme shape that has to give way once the jaw opens fully.
+
+A bare name is a flex controller; `%name` is another morph. At least one
+dominator is required.
+
+```
+$flexrule aa_shape = phoneme_aa
+$flexdominate aa_shape jaw_open
+```
+
+The suppression is appended to the morph's existing rule, so `$flexdominate` may
+be written anywhere in the script - before or after the rule it modifies.
+
+If the morph was split with `$morphsplitstereo`, naming the base morph applies
+the suppression to both the `L` and `R` halves.
+
+> [!IMPORTANT]
+> The morph must already have a rule from `$flexrule` or `$flexcorrective`.
+> Dominating a morph that is driven straight from its controller is a compile
+> error - there is no rule for the suppression to attach to.
 
 ---
 
