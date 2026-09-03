@@ -1,0 +1,73 @@
+# PulseModel
+
+**PulseModel** is a Source-engine model compiler. It takes a `.pulseqc` compile
+script plus DMX or SMD sources and writes `.mdl`, `.vvd`, `.vtx` and `.phy`.
+
+The compile script is **not stock QC**. Commands are added, renamed and changed,
+and an unrecognised `$command` is a hard error.
+
+> [!NOTE]
+> These pages cover only the commands that are specific to PulseModel. Anything
+> not listed here behaves as it does in stock studiomdl and is documented in the
+> usual Source references.
+
+## Geometry
+
+| Page | Commands |
+|---|---|
+| [Render meshes](rendermesh) | `$rendermesh` and its mesh edit options |
+| [Model groups](modelgroup) | `$modelgroup` - bodyparts and bodygroups |
+| [Mesh sort order](meshsortorder) | `$meshsortorder` |
+| [Texture groups](texturegroup) | `$texturegroup` - skins |
+
+## Skeleton
+
+| Page | Commands |
+|---|---|
+| [$driverbone](driverbone) | Procedural bones driven by another bone |
+| [$driveraimat](driveraimat) | Bones that point at a target |
+| [$transformbone](transformbone) | Bind-pose edits, and `ignoretransformbone` |
+| [$attachment](attachment) | `$attachment`, `$declareattachment` |
+
+## Face
+
+| Page | Commands |
+|---|---|
+| [Flex](flex) | `$flexcontroller`, `$flexrule`, `$flexlocalvar`, `$flexcorrective`, `$flexdominate`, `$morphsplitstereo` |
+| [Eyes](eyes) | `$eyeposition`, `$eyeball`, `$eyelid` |
+
+## Physics and hitboxes
+
+| Page | Commands |
+|---|---|
+| [$physicsmodel](physicsmodel) | The whole collision file in one block |
+| [$hboxset](hboxset) | `$hboxset`, `$hbox`, `$renamehboxset` |
+
+## Animation
+
+| Page | Commands |
+|---|---|
+| [Bind pose and copypose](bindpose-and-copypose) | `$bindposeanimation`, `$bindposesequence`, `copypose` |
+| [Rest pose baking](rest-pose) | `$setbindpose`, `$setflex` |
+
+## Model setup
+
+| Page | Commands |
+|---|---|
+| [Model setup](model-setup) | `$modelarchetype`, `$transformmodel`, `$renderpass`, `$vtxformat` |
+| [$modelbudget](modelbudget) | Bone and material ceilings |
+| [DMX rig import](datamodel-import) | `$datamodeljoints`, `$datamodelflexes` |
+
+## Script structure
+
+| Page | Commands |
+|---|---|
+| [Conditionals](conditionals) | `$if`, `$elif`, `$ifdef`, `$ifndef`, `$switch`, `$break`, `$assert` |
+| [$include](include) | Prefabs, `localdir`, `optional` |
+| [Search directories](search-dirs) | `$addsearchdir`, `$addincludesearchdir` |
+
+## Compiler
+
+| Page | |
+|---|---|
+| [Behavior](behavior) | Things the compiler does for every model |

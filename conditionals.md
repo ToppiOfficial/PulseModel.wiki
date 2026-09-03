@@ -3,7 +3,8 @@
 `$if`, `$elif`, `$ifdef`, `$ifndef` and `$switch` are .pulseqc commands available
 in **PulseModel**. They compile part of a script only when a condition holds, so
 one script can cover several models, several games, or a debug and a release
-build without being copied and edited.
+build without being copied and edited. `$break` and `$assert` decide what happens
+when a branch is reached.
 
 They work on **script variables** - the names `$definevariable` sets, or that the
 command line passes in. The branch that wins is compiled exactly as if it had
@@ -164,6 +165,37 @@ The variable is written as a bare name, and it has to be defined above the
 > [!NOTE]
 > A `$case` is a label, not a condition: the match is exact text, so `1` does not
 > match `1.0` and `"L4D2"` does not match `"l4d2"`.
+
+## $break and $assert
+
+```
+$break [<message>]
+$assert [<message>]
+```
+
+`$break` stops reading the script at that line. Everything below it is ignored -
+in this file and in every file that `$include`d it - but the model still compiles
+from what was read up to that point.
+
+`$assert` is the hard version: reaching the line is a compile error, and nothing
+is written.
+
+```
+$ifndef game {
+    $assert "define `game` with -defvar before compiling this script"
+}
+
+$if lods == 0 {
+    $break "no LODs requested, skipping the LOD block"
+}
+```
+
+Both take an optional message, printed with the file and line.
+
+> [!IMPORTANT]
+> `$break` is not "skip this block". It ends the script for good, including the
+> parents of an `$include`, so nothing after it anywhere is read. Use it to stop
+> early on purpose, not to leave a branch.
 
 ## What gets checked, and when
 
