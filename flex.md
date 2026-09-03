@@ -1,0 +1,160 @@
+# Flex
+
+The flex commands are .pulseqc commands available in **PulseModel**. They build
+the **face rig**: the sliders a game or SFM animator moves, and the maths that
+turns those sliders into the morphs your mesh actually carries.
+
+A morph (delta state, shape key) comes in from the mesh source. A **flex
+controller** is a slider. A **flex rule** connects the two - it says how much of a
+morph to apply for a given slider position. Nothing drives a morph until a rule
+exists for it.
+
+All of these are written at the top level of the script, not inside any mesh or
+body block, and they are collected once the whole script is read - so where you
+put them relative to `$rendermesh` does not matter.
+
+- [`$flexcontroller`](#flexcontroller) - declare a slider
+- [`$flexrule`](#flexrule) - drive a morph from an expression
+- [`$flexlocalvar`](#flexlocalvar) - a named intermediate value
+- [`$flexcorrective`](#flexcorrective) - a morph that fires when several controls are up
+- [`$morphsplitstereo`](#morphsplitstereo) - split one morph into left and right halves
+
+---
+
+## $flexcontroller
+
+```
+$flexcontroller <group> [range <min> <max>] <name> [<name>...]
+```
+
+Declares one or more sliders. `<group>` is the category they appear under
+(`eyes`, `mouth`, `phoneme` and so on), and each `<name>` becomes a slider an
+animator can move.
+
+`range` sets the slider's minimum and maximum, defaulting to `0 1`. It applies to
+every name **after** it on the line, so one line can declare sliders with
+different ranges:
+
+```
+$flexcontroller mouth range 0 1 smile frown
+$flexcontroller eyes  range -45 45 eyes_updown eyes_rightleft
+```
+
+Declaring a controller name that already exists warns and keeps the first
+declaration.
+
+---
+
+## $flexrule
+
+```
+$flexrule <morph> = <expression>
+```
+
+Drives one morph from an expression. The expression runs to the end of the
+command, and whitespace inside it does not matter - `(1 - smile)` and `(1-smile)`
+parse identically.
+
+| In an expression | Means |
+|---|---|
+| `name` | The current value of that flex controller. |
+| `%name` | The current value of another morph. |
+| a number | A constant. |
+| `+` `-` `*` `/` | The usual arithmetic, including a leading `-` for negation. |
+| `( )` | Grouping. |
+| `max(a, b)`, `min(a, b)` | The larger or smaller of two values. |
+
+```
+$flexcontroller mouth range 0 1 smile jaw_open
+
+$flexrule smile_left  = smile * 0.5
+$flexrule smile_open  = min(smile, jaw_open)
+$flexrule cheek_puff  = %smile_open * 0.25
+```
+
+Every controller and morph named in an expression has to exist, or the compile
+fails naming the one it could not find.
+
+> [!WARNING]
+> A morph can carry only one rule. If two `$flexrule` lines name the same morph,
+> the first one wins and the second is **silently ignored** - no warning, no
+> error.
+
+The `$flexrule <morph> = ...` and stock's `%<morph> = ...` spellings are both
+accepted.
+
+---
+
+## $flexlocalvar
+
+```
+$flexlocalvar <name> [<name>...]
+```
+
+Reserves a name that behaves like a morph in expressions but drives no geometry.
+Use it to compute a value once and reuse it in several rules, instead of
+repeating the same sub-expression:
+
+```
+$flexlocalvar smile_amount
+
+$flexrule smile_amount = min(smile, 1 - jaw_open)
+$flexrule cheek_l = %smile_amount
+$flexrule cheek_r = %smile_amount
+```
+
+A local var is referenced with `%` like any other morph.
+
+---
+
+## $flexcorrective
+
+```
+$flexcorrective <morph> <control> <control> [<control>...]
+```
+
+A corrective shape: the morph fires only when **every** listed control is up, and
+by the amount they are all up. This is the fix-up shape for a combination the
+individual morphs handle badly on their own - a smile that needs reshaping once
+the jaw is also open.
+
+A bare name is a flex controller; `%name` is another morph.
+
+```
+$flexcorrective smile_jawopen smile jaw_open
+```
+
+At least two controls are required. For a morph driven by a single control, use
+`$flexrule` instead.
+
+This is the hand-written equivalent of what a DMX combination operator produces,
+so a face rig imported with `$datamodelflexes` already has its correctives and
+does not need these lines.
+
+---
+
+## $morphsplitstereo
+
+```
+$morphsplitstereo [splitfactor <f>] <morph> [<morph>...]
+```
+
+Splits one morph into a left/right pair, `<name>L` and `<name>R`, so the two
+halves of the face can be driven independently from a shape that was authored as
+one. The engine decides how much of each vertex belongs to each side from the
+mesh's **balance** data - there is no controller side to this command.
+
+Like `$flexcontroller`'s `range`, `splitfactor` applies to every name after it,
+so one line can mix factors. It defaults to `0`, meaning "use the mesh's own
+balance data"; pass `0` again to go back to that for the names that follow.
+
+```
+$morphsplitstereo smile frown
+$morphsplitstereo splitfactor 0.5 brow_raise
+```
+
+> [!IMPORTANT]
+> A mesh with no balance data has nothing to split the halves apart with, and the
+> pair will move together. `splitfactor` covers that case by synthesising balance
+> from each vertex's distance across the model's midline - a crude substitute for
+> painted balance weights, but enough for a symmetrical face.
