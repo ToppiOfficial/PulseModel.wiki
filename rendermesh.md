@@ -11,6 +11,11 @@ An optional block edits the mesh as it loads: filtering out meshes, culling
 bones, welding, decimating and attaching legacy morph files. The source file on
 disk is never modified.
 
+For an unedited mesh, `$modelgroup` / `$model` can also load a filename directly,
+provided it includes `.smd`, `.dmx`, or `.fbx`. This creates a private render mesh
+without a named alias or the editing/filtering options below. See
+[direct source files and caveats](modelgroup#direct-source-files).
+
 ## Syntax
 
 ```

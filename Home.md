@@ -1,7 +1,7 @@
 # PulseModel
 
 **PulseModel** is a Source-engine model compiler. It takes a `.pulseqc` compile
-script plus DMX or SMD sources and writes `.mdl`, `.vvd`, `.vtx` and `.phy`.
+script plus DMX, SMD or FBX sources and writes `.mdl`, `.vvd`, `.vtx` and `.phy`.
 
 The compile script is **not stock QC**. Commands are added, renamed and changed,
 and an unrecognised `$command` is a hard error.
@@ -15,7 +15,7 @@ command is not necessarily supported.
 | Page | Commands |
 |---|---|
 | [Render meshes](rendermesh) | `$rendermesh` and its mesh edit options |
-| [Model groups](modelgroup) | `$modelgroup` - bodyparts and bodygroups |
+| [Model groups](modelgroup) | `$modelgroup` / `$model` - bodyparts, bodygroups and direct source files |
 | [Mesh sort order](meshsortorder) | `$meshsortorder` |
 | [Texture groups](texturegroup) | `$texturegroup` - skins |
 

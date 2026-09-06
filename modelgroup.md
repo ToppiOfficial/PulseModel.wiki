@@ -1,8 +1,9 @@
-# $modelgroup
+# $modelgroup / $model
 
 `$modelgroup` declares one body part of the model and the meshes it can draw, replacing stock
-QC's `$body`, `$model` and `$bodygroup` with a single command. Every mesh it
-names must already exist as a [`$rendermesh`](rendermesh).
+QC's `$body`, `$model` and `$bodygroup` with a single command. `$model` is an
+alias for `$modelgroup` in PulseQC, with the same syntax. Each mesh reference
+can be a declared [`$rendermesh`](rendermesh) name or an explicit source filename.
 
 A group written inline is a fixed part that is always drawn. A group written as
 a block is a switchable bodygroup, selectable in-game with `SetBodygroup` or from
@@ -11,11 +12,11 @@ the bodygroup dropdown in SFM and HLMV.
 ## Syntax
 
 ```
-$modelgroup <name> <rendermesh> ... [name <display>]
+$modelgroup <name> <mesh-reference> ... [name <display>]
 
 $modelgroup <name> {
     blank
-    mesh [<display>] <rendermesh> ... [name <display>]
+    mesh [<display>] <mesh-reference> ... [name <display>]
     ...
 }
 ```
@@ -51,13 +52,62 @@ This draws the body and head as one permanent model, and adds a `headwear`
 bodygroup with four choices: nothing, a cap, a helmet, and the helmet with its
 visor drawn as one model.
 
+## Direct source files
+
+Direct filenames must include `.smd`, `.dmx`, or `.fbx` (case-insensitive).
+A plain name is a `$rendermesh` reference; the compiler does not guess a file
+extension here. Files use the normal [source search directories](search-dirs).
+
+```text
+$model "body" "meshes/body.dmx"
+
+$modelgroup headwear {
+    blank
+    mesh "meshes/cap.smd" name "cap"
+    mesh "meshes/helmet.fbx" name "helmet"
+}
+```
+
+You can mix named render meshes and direct files, including different supported
+formats, in one choice:
+
+```text
+$rendermesh helmet "meshes/helmet.fbx" {
+    $removemeshword "proxy"
+}
+$modelgroup headwear {
+    blank
+    mesh helmet "meshes/visor.dmx" name "helmet_full"
+}
+```
+
+### Caveats
+
+- **No per-mesh editing or filtering block.** Direct files cannot use
+  `$exceptionlist`, `$removemeshword`, `$skinnedbonecull`, `$weld`, `$decimate`,
+  `$nomorph` / `$nofacial`, `$vta`, or `$vca` options. Declare a `$rendermesh`
+  when you need these. Model-wide commands and LOD options still apply normally.
+- **The source loads as a private render mesh.** Geometry, bones and available
+  morph shapes are read, just as with an unedited `$rendermesh`. Each direct
+  reference gets its own source, separate from named render meshes, animation
+  loads and other direct references. It neither edits the file on disk nor
+  inherits edits from another declaration using that file.
+- **No named alias is created.** Commands that require a `$rendermesh` name,
+  such as `$physicsshape fromrendermesh`, still need a declared `$rendermesh`.
+  If a token already matches a declared alias, that alias takes precedence.
+- **Morph shapes are not a flex rig.** Use `$datamodelflexes` for the DMX flex
+  rig and `$datamodeljoints` for DMX bone markup as usual. An SMD needing external
+  VTA/VCA morphs must use `$rendermesh` to attach them.
+- **Merging rules still apply.** Files listed together form one choice;
+  different formats do not remove the shared-skeleton requirement below.
+
 ## Choice names
 
 The name shown in SFM for each choice comes from, in order:
 
 1. `name <display>`, written anywhere on the line.
-2. A leading word on a `mesh` line that is not a `$rendermesh` name.
-3. Otherwise the render-mesh names joined with `_`.
+2. A leading word on a `mesh` line that is neither a `$rendermesh` name nor a supported source filename.
+3. Otherwise the mesh references (aliases or filenames) joined with `_`.
 
 ```
 mesh helmet_visor helmet      -> "helmet_visor"  (leading word)
@@ -65,11 +115,13 @@ mesh helmet visor name "full" -> "full"
 mesh helmet visor             -> "helmet_visor"  (joined)
 ```
 
-Names are lowercased, and any character that is not a letter, digit, `_` or `-`
-becomes `_`. An inline group's single choice is named after the group.
+Automatically generated names are lowercased, and any character that is not a letter, digit, `_` or `-`
+becomes `_`. An inline group's single choice defaults to the group name.
+Explicit display names are kept as written. Use `name <display>` to avoid a
+generated name containing a source path and extension.
 
 > [!IMPORTANT]
-> A display name that happens to match a `$rendermesh` name must use
+> A display name that matches a `$rendermesh` name or looks like a supported filename must use
 > `name <display>`, otherwise it is read as another mesh to draw.
 
 > [!WARNING]
@@ -102,7 +154,8 @@ with the same name affect all merged parts together.
 These fail the compile rather than being silently accepted:
 
 - Two `$modelgroup` blocks sharing a name.
-- A mesh name that no `$rendermesh` declared.
-- The same render mesh listed twice on one `mesh` line.
-- A `mesh` line with no render mesh on it.
+- A mesh reference that is neither a declared `$rendermesh` nor an explicit `.smd`, `.dmx`, or `.fbx` filename.
+- A direct file that cannot be found or loaded.
+- The same render-mesh alias or identical direct filename listed twice on one `mesh` line.
+- A `mesh` line with no valid mesh reference on it.
 - Naming one choice twice.
