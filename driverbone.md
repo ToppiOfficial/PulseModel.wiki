@@ -1,6 +1,6 @@
 # $driverbone
 
-`$driverbone` is a .pulseqc command available in **PulseModel**. It sets
+`$driverbone` sets
 up a **procedural bone**: a helper bone the engine poses by itself at runtime,
 interpolated between poses you author, driven by the rotation of another bone.
 
@@ -99,9 +99,8 @@ name must pose them.
 > `relative` triggers with sampled ones - only the hand-written ones follow the
 > mode.
 
-> [!NOTE]
-> When the pose file holds several clips, the named clip is used. A file with
-> nothing but a `BindPose` clip falls back to that single frame.
+When the pose file holds several clips, the named clip is used. A file with
+nothing but a `BindPose` clip falls back to that single frame.
 
 ## Limits
 
@@ -109,4 +108,3 @@ name must pose them.
 > A bone holds at most 32 triggers. Past that the extra ones are **dropped with a
 > warning** rather than refused, so a long hand-written list can silently lose
 > its tail.
-

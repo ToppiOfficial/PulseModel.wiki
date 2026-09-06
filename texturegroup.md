@@ -1,6 +1,6 @@
 # $texturegroup
 
-`$texturegroup` is a .pulseqc command available in **PulseModel**. It declares
+`$texturegroup` declares
 **skins**: alternate sets of materials the same model can be drawn with, switched
 in-game with the model's skin number, or from the skin dropdown in SFM and HLMV.
 
@@ -61,9 +61,8 @@ the set, so a typo or a renamed material cannot pass silently.
 > to live in one of the model's `$cdmaterials` folders. A replacement is not a
 > free path to any material on disk.
 
-> [!NOTE]
-> Materials that only ever appear as a replacement are kept even though no mesh
-> uses them directly. They will not be dropped as unused.
+Materials that only ever appear as a replacement are kept even though no mesh
+uses them directly. They will not be dropped as unused.
 
 ## Difference from stock QC
 

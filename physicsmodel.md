@@ -1,16 +1,62 @@
 # $physicsmodel
 
-`$physicsmodel` is a .pulseqc command available in **PulseModel**. It
-describes the model's entire collision file (`.phy`) in one block: the collision
+`$physicsmodel` describes the model's entire collision file (`.phy`) in one block: the collision
 geometry, the ragdoll constraints, per-body mass and damping, and which bodies
 are allowed to collide with each other.
 
-It replaces both `$collisionmodel` and `$collisionjoints` from stock QC. There is
-no separate joints command: the compiler counts the bones the collision geometry
-lands on and decides by itself whether the result is a single rigid body or a
-ragdoll.
+It replaces stock QC's `$collisionmodel` and `$collisionjoints`. Collision
+geometry rigged to one bone produces a rigid body; geometry rigged across
+several bones can produce a ragdoll.
 
 ## Syntax
+
+```
+$physicsmodel {
+    $physicsshape <source> [ { options } ]
+    ...
+}
+```
+
+## Examples
+
+### Basic collision mesh
+
+```
+$physicsmodel {
+    $physicsshape fromfile "meshes/prop_phys.dmx"
+    $mass 10
+}
+```
+
+For a collision mesh rigged to one bone, this creates a rigid physics body
+with a total mass of 10 kg. Use a collision mesh authored for your model.
+
+### Ragdoll
+
+```
+$physicsmodel {
+    $physicsshape fromfile "meshes/ragdoll_phys.dmx" {
+        concave
+    }
+
+    $physicsjoint "spine_1"    x limit -25 25 y limit -20 20 z limit -15 15
+    $physicsjoint "l_upperarm" { x limit -90 90 y free z fixed }
+
+    $physicsmarkup "head"   massbias 2.0
+    $physicsmarkup "l_hand" mergeinto "l_forearm"
+
+    $physicscollide "l_upperarm" "spine_1"
+    $physicscollide "r_upperarm" "spine_1"
+
+    $mass 85
+    $rootbone "pelvis"
+}
+```
+
+A ragdoll built from an authored physics mesh, with constraints on two joints, a
+heavier head, the hand folded into the forearm, and two collision pairs enabled.
+
+## Block reference
 
 ```
 $physicsmodel {
@@ -48,31 +94,6 @@ collision geometry are ignored and never reach the model.
 `$physicsnocollide` exist only inside `$physicsmodel`; at top level they are a
 compile error.
 
-## Example
-
-```
-$physicsmodel {
-    $physicsshape fromfile "meshes/ragdoll_phys.dmx" {
-        concave
-    }
-
-    $physicsjoint "spine_1"    x limit -25 25 y limit -20 20 z limit -15 15
-    $physicsjoint "l_upperarm" { x limit -90 90 y free z fixed }
-
-    $physicsmarkup "head"   massbias 2.0
-    $physicsmarkup "l_hand" mergeinto "l_forearm"
-
-    $physicscollide "l_upperarm" "spine_1"
-    $physicscollide "r_upperarm" "spine_1"
-
-    $mass 85
-    $rootbone "pelvis"
-}
-```
-
-A ragdoll built from an authored physics mesh, with limits on three joints, a
-heavier head, the hand folded into the forearm, and two collision pairs enabled.
-
 ## $physicsshape
 
 ```
@@ -91,9 +112,8 @@ shape. Several `$physicsshape` lines may appear in one `$physicsmodel`.
 | `fromrendermesh` | The same, but reusing a mesh already declared with [`$rendermesh`](rendermesh) instead of a separate file. |
 | `fromrender` | No authored hull at all - hulls are **generated** from the render geometry by convex decomposition. |
 
-Shapes are named after whatever identifies them (their bone, render mesh or
-file). That name only appears in compiler messages, since bodies in the
-collision file are identified by bone.
+Compiler messages identify shapes by their bone, render mesh, or source file.
+Use bone names when setting joint constraints and per-body properties.
 
 ### Options for every mode
 
@@ -146,9 +166,8 @@ single body out of a skinned character, and that is when `cullweight`,
 `decimationfactor` is clamped to `0.1` - `1.0`, `cullweight` to `0` - `1`, and
 `maxhulls` to 128.
 
-> [!TIP]
-> Smoothly skinned characters need `cullweight` well below the default, or a body
-> loses the faces that straddle its bone boundary.
+Smoothly skinned characters need `cullweight` well below the default, or a body
+loses the faces that straddle its bone boundary.
 
 > [!WARNING]
 > Generated collision is a convenience, not a replacement for an authored hull.
@@ -216,8 +235,7 @@ two bones does not matter. Use it to stop limbs passing through the torso.
 
 > [!IMPORTANT]
 > `$physicsnocollide` only cancels `$physicscollide` lines written **above** it.
-> The collision file stores an allowed-pair list, so there is nothing to cancel
-> further down. A line matching no pair prints a warning and does nothing.
+> A line matching no enabled pair prints a warning and does nothing.
 
 ## Model-wide settings
 
@@ -238,7 +256,5 @@ two bones does not matter. Use it to stop limbs passing through the torso.
 | `$phyname "<name>"` | model name | Name recorded inside the collision file. |
 | `$animatedfriction <min> <max> <timein> <timeout> <timehold>` | off | Ragdoll joint friction ramp, for a ragdoll that stiffens after being hit. |
 
-> [!NOTE]
-> Every body is at least 1 kg. A `$mass` of 0 or less does not fail the compile,
-> it lands on that floor.
-
+Every body is at least 1 kg. A `$mass` of 0 or less does not fail the compile,
+it lands on that floor.

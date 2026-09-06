@@ -6,10 +6,9 @@ script plus DMX or SMD sources and writes `.mdl`, `.vvd`, `.vtx` and `.phy`.
 The compile script is **not stock QC**. Commands are added, renamed and changed,
 and an unrecognised `$command` is a hard error.
 
-> [!NOTE]
-> These pages cover only the commands that are specific to PulseModel. Anything
-> not listed here behaves as it does in stock studiomdl and is documented in the
-> usual Source references.
+These pages describe PulseModel additions and changes. For commands shared
+with stock studiomdl, use the corresponding Source documentation. An unlisted
+command is not necessarily supported.
 
 ## Geometry
 
@@ -71,3 +70,7 @@ and an unrecognised `$command` is a hard error.
 | Page | |
 |---|---|
 | [Behavior](behavior) | Things the compiler does for every model |
+
+---
+
+This documentation was written with AI assistance and proofread by me.

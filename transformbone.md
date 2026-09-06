@@ -1,6 +1,6 @@
 # $transformbone
 
-`$transformbone` is a .pulseqc command available in **PulseModel**. It moves or
+`$transformbone` moves or
 rotates a bone's **bind pose** - where the bone sits when the model is at rest -
 after the skeleton has been built, and decides what follows it: the mesh, the
 child bones, the animations, the hitboxes.
@@ -13,20 +13,30 @@ weapon bone in the wrong place, a skeleton that needs its rest pose adjusted to
 match animations authored against a different rig.
 
 > [!CAUTION]
-> This command is volatile and unpleasant to work with. Moving a bind pose late
-> in the compile touches the mesh, the child bones, every animation and the
-> hitboxes at once, and small option changes produce large, hard-to-predict
-> differences in the result. Expect to compile and look at it repeatedly.
->
-> If you can adjust the rig in the mesh or animation source instead, do that -
-> it is faster and far more predictable. Reach for `$transformbone` when
-> re-exporting genuinely is not an option.
+> Changing a bind pose can affect mesh deformation, child bones, animations,
+> and hitboxes. Check each of these on the compiled model.
+
+Editing the source rig is usually easier when it is available. Use this command
+when the adjustment needs to happen in the compile script.
 
 ## Syntax
 
 ```
 $transformbone <bone> [options]
 ```
+
+## Example
+
+```
+$transformbone "ValveBiped.Bip01_L_UpperArm" angles 0 0 -15 transformchildren
+$transformbone "weapon_bone" position 0 1.5 0 worldposition ignoreanimation
+```
+
+The first rotates the upper arm's rest orientation by -15 degrees of roll and
+moves its child bones with it. The second moves a weapon bone in world space
+without affecting its animations.
+
+## Options
 
 | Option | Effect |
 |---|---|
@@ -41,10 +51,9 @@ $transformbone <bone> [options]
 | `ignoreanimation` | Never let this edit reach an animation. |
 | `ignorehitbox` | Leave this bone's hitbox where it was in world space. |
 
-At least one of `angles` or `position` is required - the rest are modifiers. The
-options may be written in any order, and so may the `$transformbone` commands
-themselves: they are all applied together once the skeleton is final, so where
-they sit in the script does not matter.
+At least one of `angles` or `position` is required. Options may be written in
+any order. Placement of the command in the script does not affect when the
+bind-pose edit takes effect.
 
 `transformweights` takes two optional numbers after the bone name: `factor` (how
 wide the ramp band is, default `1.0`) and `smoothing` (how much the ramp eases in
@@ -54,33 +63,11 @@ and out, default `0.0`). Both are clamped to `0` - `1`.
 mesh, the other re-weights it - and `offset` is only meaningful alongside
 `transformweights`.
 
-## Example
-
-```
-$transformbone "ValveBiped.Bip01_L_UpperArm" angles 0 0 -15 transformchildren
-$transformbone "weapon_bone" position 0 1.5 0 worldposition ignoreanimation
-```
-
-The first drops the left arm 15 degrees at rest and takes the forearm and hand
-with it; the second nudges a weapon bone in world space without letting that
-nudge affect any animation.
-
 ## What follows the bone
 
-By default the edit is compensated everywhere: the mesh keeps the shape it has
-now, animations are converted against the new rest pose so clips authored for the
-old one still play correctly, and hitboxes move with their bone.
-
-The options change what opts out of that:
-
-- `transformchildren` extends the edit down the bone's subtree.
-- `transformverts` is the mesh side of it - the rigged vertices are no longer
-  compensated, so the geometry moves with the bone.
-- `transformweights` is the other mesh answer: instead of moving vertices whole,
-  their weights ramp onto a residual bone so the mesh stretches rather than
-  tearing.
-- `ignoreanimation` cuts the edit out of every animation.
-- `ignorehitbox` compensates this bone's hitbox so it stays where it was.
+By default, the mesh keeps its shape, animations are adjusted to the new bind
+pose, and hitboxes follow their bones. Use the options above to change which
+parts follow the edit.
 
 ---
 

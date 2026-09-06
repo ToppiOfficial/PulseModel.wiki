@@ -83,9 +83,8 @@ $if lods > 2 && game != "sfm" {
 > and fails with "an operator needs a space on each side" - write
 > `game == "l4d2"`.
 
-> [!NOTE]
-> Text comparison is case-sensitive, as are variable names themselves. `"L4D2"`
-> and `"l4d2"` are different values.
+Text comparison is case-sensitive, as are variable names themselves. `"L4D2"`
+and `"l4d2"` are different values.
 
 Parentheses are not supported in a condition. Where grouping is needed, split the
 test across nested `$if` blocks.
@@ -158,13 +157,11 @@ The variable is written as a bare name, and it has to be defined above the
 `$switch`. Only one `$case` ever runs - there is no fall-through between them.
 
 > [!IMPORTANT]
-> A `$default` block is required, even an empty one. Saying what happens when
-> nothing matches is deliberate, so a value nobody planned for cannot slip
-> through unnoticed.
+> A `$default` block is required. Leave it empty if unmatched values should
+> do nothing.
 
-> [!NOTE]
-> A `$case` is a label, not a condition: the match is exact text, so `1` does not
-> match `1.0` and `"L4D2"` does not match `"l4d2"`.
+A `$case` is a label, not a condition: the match is exact text, so `1` does not
+match `1.0` and `"L4D2"` does not match `"l4d2"`.
 
 ## $break and $assert
 
@@ -203,8 +200,7 @@ A variable used in a condition must already be defined above that line, or the
 compile fails naming it. Every clause's condition in a chain is checked even
 after an earlier one has won, so a typo in a later `$elif` is still reported.
 
-> [!NOTE]
-> Only conditions are checked that way. The **contents** of a branch that loses
-> are never read at all - undefined variables, unknown commands and missing files
-> inside a skipped block cost nothing and report nothing. A block only fails once
-> its condition actually selects it.
+Only conditions are checked that way. The **contents** of a branch that loses
+are never read at all - undefined variables, unknown commands and missing files
+inside a skipped block cost nothing and report nothing. A block only fails once
+its condition actually selects it.

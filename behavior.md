@@ -9,13 +9,11 @@ A file referenced as an animation - by `$animation`, a `$sequence` naming a file
 inline, `$setbindpose`, or `$driverbone`'s `poseanim` - is read for its bones and
 its animation frames and nothing else.
 
-Meshes, materials and morph targets in that file are never parsed. Nothing from
-it reaches the model's geometry, its material table or its flex data.
+Meshes, materials, and morph targets in animation sources are ignored.
 
-This means pointing an animation command at a full mesh source is safe. A file
-exported with the character still in it works exactly as a bone-only export
-would, and costs nothing extra - there is no need to strip a source down before
-using it as an animation.
+You can use a full character export as an animation source without stripping
+out the mesh first. Its geometry, materials, and morphs do not become part of
+the compiled model.
 
 ## The compiler is always verbose
 
@@ -27,10 +25,9 @@ Anything unrecognised on the command line is reported and ignored rather than
 rejected, so switches from studiomdl front ends (`-nop4`, `-verbose` and the
 like) are harmless but do nothing.
 
-> [!NOTE]
-> Warnings are printed and the compile continues. A model that built
-> "successfully" can still have dropped an attachment slot, ignored a hitbox
-> import or skipped a flex rule. Read the output.
+Warnings are printed and the compile continues. A model that built
+"successfully" can still have dropped an attachment slot, ignored a hitbox
+import or skipped a flex rule. Read the output.
 
 ## .qc is accepted, stock QC is not
 

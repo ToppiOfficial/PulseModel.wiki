@@ -1,7 +1,6 @@
 # $modelgroup
 
-`$modelgroup` is a .pulseqc command available in **PulseModel**. It
-declares one body part of the model and the meshes it can draw, replacing stock
+`$modelgroup` declares one body part of the model and the meshes it can draw, replacing stock
 QC's `$body`, `$model` and `$bodygroup` with a single command. Every mesh it
 names must already exist as a [`$rendermesh`](rendermesh).
 
@@ -90,10 +89,8 @@ group is the choice index. Reordering the script reorders both.
 
 ## Merging meshes on one line
 
-`mesh a b c` fuses those render meshes into one model, as if they had been
-exported together out of a single scene. Bones unify by name, vertices and faces
-are concatenated and re-grouped by material, and morph shapes sharing a name fuse
-into one so a single flex drives both halves.
+`mesh a b c` combines those render meshes into one selectable model. Morphs
+with the same name affect all merged parts together.
 
 > [!WARNING]
 > Only merge meshes rigged to the same skeleton. If two parts were exported
@@ -109,4 +106,3 @@ These fail the compile rather than being silently accepted:
 - The same render mesh listed twice on one `mesh` line.
 - A `mesh` line with no render mesh on it.
 - Naming one choice twice.
-

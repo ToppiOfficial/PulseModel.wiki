@@ -1,6 +1,6 @@
 # $hboxset
 
-`$hboxset` is a .pulseqc command available in **PulseModel**. It declares
+`$hboxset` declares
 a named set of hitboxes - the boxes the game traces bullets and melee against.
 `$hitboxset` is accepted as the same command.
 
@@ -82,4 +82,3 @@ whatever name the DMX gave it.
 > [!IMPORTANT]
 > `$renamehboxset` only sees sets declared **above** it. Naming a set that has
 > not been declared yet is an error, not a rename that waits.
-

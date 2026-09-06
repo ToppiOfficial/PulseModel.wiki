@@ -1,6 +1,6 @@
 # $include
 
-`$include` is a .pulseqc command available in **PulseModel**. It runs another
+`$include` runs another
 script's commands inline, where the `$include` stands - the prefab mechanism.
 
 `localdir` and `optional` control where the file is looked for and what happens
@@ -64,6 +64,6 @@ contents are bare words rather than `$commands`.
 An unbraced option list cannot run past the end of an included file, so an
 include never leaves a command half-read.
 
-> [!NOTE]
-> `$break` inside an included file stops the whole compile, not just that file -
-> see [conditionals](conditionals).
+`$break` inside an included file stops reading the entire script, including
+its parents. The model still compiles from the commands already read; see
+[conditionals](conditionals).

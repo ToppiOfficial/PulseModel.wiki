@@ -1,8 +1,7 @@
 # Flex
 
-The flex commands are .pulseqc commands available in **PulseModel**. They build
-the **face rig**: the sliders a game or SFM animator moves, and the maths that
-turns those sliders into the morphs your mesh actually carries.
+The flex commands build the face rig: the sliders a game or SFM animator moves
+and the rules that connect those sliders to the mesh's morphs.
 
 A morph (delta state, shape key) comes in from the mesh source. A **flex
 controller** is a slider. A **flex rule** connects the two - it says how much of a

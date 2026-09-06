@@ -1,11 +1,10 @@
 # $setbindpose and $setflex
 
-`$setbindpose` and `$setflex` are .pulseqc commands available in **PulseModel**.
-Both bake something into the model's rest mesh: `$setbindpose` re-skins the
+`$setbindpose` and `$setflex` bake something into the model's rest mesh: `$setbindpose` re-skins the
 geometry to a frame of an animation, `$setflex` applies a fixed amount of a morph.
 
-They run together on the same pass, so a model can be posed and have a morph
-held at once - and the morph deltas follow the bones into the new pose.
+Both can be used on the same model. Baked morphs follow the bones into the
+chosen pose.
 
 The realistic use for both is producing a static or simple prop out of a model
 that was authored as a full character.
@@ -36,18 +35,14 @@ May be written once per script.
 > model deforms wrongly the moment anything moves.
 
 > [!IMPORTANT]
-> In practice this is a command for one job: turning a complex skeletal model
-> into a static or simple prop frozen in a chosen pose. Pair it with
-> [`$modelarchetype static` or `simple`](model-setup), where the skeleton is
-> collapsed anyway and the bones staying put costs nothing. On a model that keeps
-> its rig it is far more trouble than posing the source.
+> Pair this with [`$modelarchetype static` or `simple`](model-setup) to make a
+> prop frozen in the chosen pose.
 
 Bones the pose file does not contain are left alone, so a partial pose file only
 moves what it names.
 
-> [!NOTE]
-> A frame outside the clip is clamped with a warning, not rejected. A file with
-> no animation at all is a compile error.
+A frame outside the clip is clamped with a warning, not rejected. A file with
+no animation at all is a compile error.
 
 Unlike stock's `$staticproppose`, this neither sets the static prop flag nor
 collapses the skeleton. Ask for that separately with

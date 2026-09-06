@@ -1,7 +1,7 @@
 # $bindposesequence, $bindposeanimation and copypose
 
-These are .pulseqc additions available in **PulseModel** for building animation
-out of poses the model already has, instead of out of a file on disk.
+These commands create animation from existing poses without a separate
+animation source file.
 
 `$bindposeanimation` and `$bindposesequence` make a clip out of the model's
 **bind pose** - the skeleton exactly as the mesh was rigged. `copypose` is an
@@ -59,9 +59,8 @@ $bindposesequence "ragdoll" {
 Because it needs no animation source, it is the usual way to give a model the
 one-frame reference sequence engines expect a model to have.
 
-> [!NOTE]
-> A non-option word in the body is an error rather than a filename. There is no
-> animation to name - the bind pose is the animation.
+A non-option word in the body is an error rather than a filename. There is no
+animation to name - the bind pose is the animation.
 
 ---
 
@@ -98,10 +97,8 @@ $animation a_reload "anims/reload.smd" {
 ```
 
 > [!IMPORTANT]
-> The clauses must be on the same line as the `copypose` itself. `fadein` and
-> `fadeout` are also `$sequence` options, so a `copypose` on one line followed by
-> a `fadeout 0.2` on the next would otherwise swallow that line as a fade width
-> in frames.
+> Keep all `copypose` options on the same line. Its `fadein` and `fadeout`
+> values are in frames; the similarly named sequence options use seconds.
 
 > [!WARNING]
 > The pose is copied exactly as it stands. If the source clip and this one were
@@ -115,9 +112,8 @@ $animation a_reload "anims/reload.smd" {
 > happens; move the source above to copy the finished pose. A `bindpose` source
 > is exempt.
 
-> [!NOTE]
-> `bindpose` has only frame 0. Asking for any other frame of it is an error
-> rather than a silent clamp.
+`bindpose` has only frame 0. Asking for any other frame of it is an error
+rather than a silent clamp.
 
 Naming a `$sequence` copies its first blend animation.
 

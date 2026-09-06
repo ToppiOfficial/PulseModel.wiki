@@ -1,6 +1,6 @@
 # $modelbudget
 
-`$modelbudget` is a .pulseqc command available in **PulseModel**. It sets the
+`$modelbudget` sets the
 compile ceilings for one model: how many bones and how many materials it may end
 up with. Exceeding either is a compile error naming the count.
 

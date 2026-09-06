@@ -1,7 +1,6 @@
 # Eyes
 
-`$eyeposition`, `$eyeball` and `$eyelid` are .pulseqc commands available in
-**PulseModel**. They set up a character's eyes: where the character looks from,
+`$eyeposition`, `$eyeball` and `$eyelid` set up a character's eyes: where the character looks from,
 the spheres the engine rotates to look at things, and the eyelid shapes that
 follow them.
 
@@ -40,11 +39,10 @@ themselves, or when the model has no `$eyeball` at all.
 > [!IMPORTANT]
 > `autoheight` needs at least one `$eyeball`; without one it is a compile error.
 
-> [!NOTE]
-> A model with eyeballs and no `$eyeposition` puts the engine's eye point at the
-> model origin - usually on the floor, between the feet. The compiler warns when
-> it sees that, because an unwritten `$eyeposition` is indistinguishable from one
-> written as `0 0 0`.
+A model with eyeballs and no `$eyeposition` puts the engine's eye point at the
+model origin - usually on the floor, between the feet. The compiler warns when
+it sees that, because an unwritten `$eyeposition` is indistinguishable from one
+written as `0 0 0`.
 
 ---
 
@@ -123,18 +121,22 @@ deltas were authored per side, which is the usual case for DMX.
 
 ### Two forms
 
+These examples use the eyes declared above, with a radius of `0.525`. The
+morph names must match your source mesh; adjust the targets to your lid poses.
+Use either the paired form or the per-eye form for a given lid.
+
 **Both eyes at once** - one line covers the pair:
 
 ```
-$eyelid upper lowerer "lid_lo" -4.5 neutral "lid_neutral" 0 raiser "lid_up" 3.0
+$eyelid upper lowerer "lid_lo" -0.45 neutral "lid_neutral" 0 raiser "lid_up" 0.3
         righteyeball "eye_right" lefteyeball "eye_left"
 ```
 
 **One eye per line** - needs `flexdesc` to name the lid's own control:
 
 ```
-$eyelid upper flexdesc "upper_r" lowerer "lid_lo_r" -4.5 neutral "lid_n_r" 0
-        raiser "lid_up_r" 3.0 eyeball "eye_right"
+$eyelid upper flexdesc "upper_r" lowerer "lid_lo_r" -0.45 neutral "lid_n_r" 0
+        raiser "lid_up_r" 0.3 eyeball "eye_right"
 ```
 
 The paired form names its controls after the lid type (`upper_right`,
@@ -147,7 +149,6 @@ form, and the two forms cannot be mixed on one line.
 > The targets are positions on the eye, so they cannot sit outside it - if they
 > are rejected, check the `diameter` on the `$eyeball` first.
 
-> [!NOTE]
-> The delta names are resolved against whichever mesh actually carries them, so
-> the three poses of one lid do not have to live in the same mesh. A name no mesh
-> carries is a compile error.
+The delta names are resolved against whichever mesh actually carries them, so
+the three poses of one lid do not have to live in the same mesh. A name no mesh
+carries is a compile error.

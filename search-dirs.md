@@ -1,17 +1,14 @@
 # $addsearchdir and $addincludesearchdir
 
-`$addsearchdir` and `$addincludesearchdir` are .pulseqc commands available in
-**PulseModel**. They register fallback directories to look in when a file is not
+`$addsearchdir` and `$addincludesearchdir` register fallback directories to look in when a file is not
 where the script says it is.
 
 They cover two separate things and keep two separate lists: `$addsearchdir` is
 for **source files** - meshes, animations, pose files, `.vrd`, `.vta` -
 and `$addincludesearchdir` is for the scripts [`$include`](include) pulls in.
 
-Together they replace stock QC's `$pushd` and `$popd`. Instead of a current
-directory the rest of the script has to keep track of, a registered directory is
-simply one more place the compiler looks - nothing to push, nothing to pop, and
-no way to leave the script in a state a later command did not expect.
+These commands replace stock QC's `$pushd` and `$popd`. Use them to find shared
+assets without changing the paths elsewhere in the script.
 
 ## Syntax
 

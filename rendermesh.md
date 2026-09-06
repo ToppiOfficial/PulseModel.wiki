@@ -1,6 +1,6 @@
 # $rendermesh
 
-`$rendermesh` is a .pulseqc command available in **PulseModel**. It loads
+`$rendermesh` loads
 a mesh source file (`.dmx`, `.smd` or `.fbx`) and gives it a name the rest of the
 script can refer to. It does not draw anything on its own - a
 [`$modelgroup`](modelgroup) has to reference the name before the mesh reaches the
@@ -16,16 +16,7 @@ disk is never modified.
 ```
 $rendermesh <name> "<file>"
 
-$rendermesh <name> "<file>" {
-    $exceptionlist [inclusive|exclusive] { <mesh name> ... }
-    $removemeshword <keyword>
-    $skinnedbonecull <aggressive|tree>
-    $weld [seams]
-    $decimate <factor>
-    $nomorph
-    $vta "<file>" { flex "<name>" frame <index> [position <f>] [decay <f>] ... }
-    $vca "<file>" [<controller name>]
-}
+$rendermesh <name> "<file>" { options }
 ```
 
 The name must be unique. The file extension may be omitted - `.dmx`, `.smd` and
@@ -52,11 +43,23 @@ $modelgroup headwear {
 This loads three meshes, draws the body and head together as the model's base,
 and makes the hat a switchable bodygroup.
 
-Every `$rendermesh` gets its own private copy of the file, so two entries can
-point at the same source with different options and neither affects the other. A
-second entry reusing an existing name is a compile error, not an override.
+The same source can be loaded under different names with different options.
+Options on one entry do not affect another. Each entry needs a unique name.
 
 ## Options
+
+```
+$rendermesh <name> "<file>" {
+    $exceptionlist [inclusive|exclusive] { <mesh name> ... }
+    $removemeshword <keyword>
+    $skinnedbonecull <aggressive|tree>
+    $weld [seams]
+    $decimate <factor>
+    $nomorph
+    $vta "<file>" { flex "<name>" frame <index> [position <f>] [decay <f>] ... }
+    $vca "<file>" [<controller name>]
+}
+```
 
 ### $exceptionlist
 
@@ -142,9 +145,8 @@ Reduces the mesh to that fraction of its face count as it loads - `0.5` is
 roughly half the triangles. The factor must be above `0` and at most `1.0`
 (`1.0` leaves the mesh untouched). The result stays rigged to the same skeleton.
 
-> [!TIP]
-> This affects the mesh everywhere it is used. To lower detail only at distance,
-> use `decimatemodel` inside `$lod` instead.
+This affects the mesh everywhere it is used. To lower detail only at distance,
+use `decimatemodel` inside `$lod` instead.
 
 ### $nomorph
 
@@ -196,4 +198,3 @@ so nothing is listed. The controller name defaults to the file's basename.
 
 > [!WARNING]
 > SMD only, and `$vta` and `$vca` cannot both be used on one mesh.
-

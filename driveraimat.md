@@ -1,7 +1,6 @@
 # $driveraimat
 
-`$driveraimat` is a .pulseqc command available in **PulseModel**. It
-makes a bone point at something: the engine rotates the bone at runtime so its
+`$driveraimat` makes a bone point at something: the engine rotates the bone at runtime so its
 aim vector faces a target, instead of taking that bone's rotation from animation.
 
 Use it for eyes that track a look-at target, a gun barrel that follows a muzzle
@@ -41,9 +40,7 @@ holding it upright.
 > An attachment always wins over a bone of the same name. If a bone is aiming
 > somewhere unexpected, check whether an attachment shares the target's name.
 
-> [!NOTE]
-> The aim always pivots from the bone's rest position. A `.vrd` `aimconstraint`
-> can carry its own base position; that is the one thing the inline form cannot
-> express, so a model converted from a `.vrd` that used a custom base position
-> needs `$proceduralbones` instead.
-
+The aim always pivots from the bone's rest position. A `.vrd` `aimconstraint`
+can carry its own base position; that is the one thing the inline form cannot
+express, so a model converted from a `.vrd` that used a custom base position
+needs `$proceduralbones` instead.

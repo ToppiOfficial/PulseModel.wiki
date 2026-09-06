@@ -1,6 +1,6 @@
 # $attachment
 
-`$attachment` is a .pulseqc command available in **PulseModel**. It declares a
+`$attachment` declares a
 named point on the model that the game hangs things off - muzzle flashes, held
 weapons, particle effects, an aim-at target.
 
@@ -18,9 +18,8 @@ $attachment <name> [bone <bone>] [origin <x> <y> <z>] [angles <p> <y> <r>]
                    [flexgroup <name>]... [flexmorph <name>]... [material <name>]...
 ```
 
-Both forms are accepted, and can be mixed - the parser tells them apart by
-looking at the token after the name: a clause keyword starts the keyword form,
-anything else is read as the parent bone.
+Both forms can be mixed. Write the parent bone directly after the attachment
+name, or use `bone <bone>` with the keyword form.
 
 Everything after the name is optional and order-independent. An omitted origin or
 angles is `0 0 0`. `position` and `rotate` are accepted as aliases of `origin`
@@ -46,9 +45,8 @@ $attachment "muzzle" "ValveBiped.Bip01_R_Hand" origin 12 0 0 angles 0 0 0 rigid
 $attachment "eyes" bone "ValveBiped.Bip01_Head1" origin 0 3.5 0.5 world_align
 ```
 
-> [!NOTE]
-> A bone whose name collides with a clause keyword (`bone`, `origin`, `rigid`,
-> `material`…) must be quoted, or it is read as the start of the keyword form.
+A bone whose name collides with a clause keyword (`bone`, `origin`, `rigid`,
+`material`…) must be quoted, or it is read as the start of the keyword form.
 
 ## Vertex selectors
 

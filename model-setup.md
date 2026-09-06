@@ -1,8 +1,7 @@
 # Model setup
 
-`$modelarchetype`, `$transformmodel`, `$renderpass` and `$vtxformat` are .pulseqc
-commands available in **PulseModel**. Each replaces a cluster of stock QC flags
-with one command that takes a named value.
+These commands set the model type, overall position and scale, transparency
+handling, and target VTX format.
 
 | Command | Replaces |
 |---|---|
@@ -58,10 +57,9 @@ the skeleton, animation, hitboxes, attachment offsets, eyelid targets, VRD
 procedural bone trigger offsets and VTA morph deltas. Nothing has to be
 pre-scaled to match it.
 
-> [!NOTE]
-> This is not how stock studiomdl behaves. There, `$scale` misses parts of the
-> rig, and a `.vrd` or `.vta` authored at the original size has to be re-exported
-> pre-scaled to line up. Here they are scaled on load along with everything else.
+This is not how stock studiomdl behaves. There, `$scale` misses parts of the
+rig, and a `.vrd` or `.vta` authored at the original size has to be re-exported
+pre-scaled to line up. Here they are scaled on load along with everything else.
 
 > [!IMPORTANT]
 > `scale` must be written **before** the first `$rendermesh` or `$sequence`.
@@ -87,8 +85,7 @@ How the engine should treat the model when sorting translucency.
 | `opaque` | The model is fully opaque; skip translucency sorting for it. |
 | `mostlyopaque` | The model is mostly opaque with some translucent parts, and is drawn in two passes. |
 
-`none` is writable so the default can be stated explicitly rather than left
-implied.
+`none` restores the default.
 
 ---
 
@@ -110,6 +107,5 @@ The `-vtxformat` command-line switch overrides whatever the script says, which i
 how one script builds both layouts.
 
 > [!WARNING]
-> The wrong layout still compiles cleanly - the file is only wrong once the
-> target engine reads it. A model that renders correctly in one engine branch and
-> not in another is this setting before it is anything else.
+> The wrong layout can compile successfully but render incorrectly in the
+> target engine. Choose the layout for the game or tool that will load the model.
