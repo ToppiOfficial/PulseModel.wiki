@@ -107,5 +107,5 @@ The `-vtxformat` command-line switch overrides whatever the script says, which i
 how one script builds both layouts.
 
 > [!WARNING]
-> The wrong layout can compile successfully but render incorrectly in the
+> The wrong layout can compile successfully but will likely crash in the
 > target engine. Choose the layout for the game or tool that will load the model.

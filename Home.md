@@ -32,7 +32,7 @@ command is not necessarily supported.
 
 | Page | Commands |
 |---|---|
-| [Flex](flex) | `$flexcontroller`, `$flexrule`, `$flexlocalvar`, `$flexcorrective`, `$flexdominate`, `$morphsplitstereo` |
+| [Flex](flex) | `$flexcontroller`, `$flexrule`, `$flexlocalvar`, `$flexcorrective`, `$flexdominate`, `$morphsplitstereo`, `$wrinklescale` |
 | [Eyes](eyes) | `$eyeposition`, `$eyeball`, `$eyelid` |
 
 ## Physics and hitboxes

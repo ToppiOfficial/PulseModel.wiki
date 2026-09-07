@@ -18,6 +18,7 @@ put them relative to `$rendermesh` does not matter.
 - [`$flexcorrective`](#flexcorrective) - a morph that fires when several controls are up
 - [`$flexdominate`](#flexdominate) - controls that suppress a morph as they rise
 - [`$morphsplitstereo`](#morphsplitstereo) - split one morph into left and right halves
+- [`$wrinklescale`](#wrinklescale) - generate wrinkle values for a morph
 
 ---
 
@@ -189,3 +190,35 @@ $morphsplitstereo splitfactor 0.5 brow_raise
 > pair will move together. `splitfactor` covers that case by synthesising balance
 > from each vertex's distance across the model's midline - a crude substitute for
 > painted balance weights, but enough for a symmetrical face.
+---
+
+## $wrinklescale
+
+```
+$wrinklescale <morph> <scale>
+```
+
+Generates wrinkle values from a morph's vertex movement, replacing any wrinkle
+values already present on that morph. Each vertex gets its displacement length
+divided by the morph's largest displacement, multiplied by `<scale>`.
+The largest movement therefore gets the full scale; smaller movements get
+proportionally less.
+
+```
+$wrinklescale brow_raise 1.0
+$wrinklescale brow_lower -0.5
+$wrinklescale smile 0
+```
+
+Positive and negative scales produce wrinkle values of that sign. `0` clears
+wrinkle values. A morph with no positional movement also gets zero values.
+This command supplies wrinkle data; the material must support wrinkles to show
+an effect.
+
+The command applies to every loaded source containing that morph, including
+merged meshes. Names are case-insensitive and use the final name after any
+`$renamemorph`. Sources without the morph are skipped; if no source contains it,
+the compile fails. If repeated for the same morph, the last scale wins.
+
+Write it at the top level, before or after `$rendermesh`. It takes a morph name
+and scale only, with no controller argument.
