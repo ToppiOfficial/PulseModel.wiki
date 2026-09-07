@@ -9,6 +9,16 @@ A group written inline is a fixed part that is always drawn. A group written as
 a block is a switchable bodygroup, selectable in-game with `SetBodygroup` or from
 the bodygroup dropdown in SFM and HLMV.
 
+## Body limits and transparency
+
+You do not need to split a model across multiple single-choice `$modelgroup`
+declarations to work around StudioMDL's 65K vertex limit per body. `mdlcompiler` handles the necessary
+splitting automatically.
+
+For transparency draw order, use [`$meshsortorder`](meshsortorder) to order meshes
+by material instead of splitting the model into separate body parts. This order
+is fixed and does not change with the viewing angle.
+
 ## Syntax
 
 ```
