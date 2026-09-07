@@ -17,6 +17,7 @@ put them relative to `$rendermesh` does not matter.
 - [`$flexlocalvar`](#flexlocalvar) - a named intermediate value
 - [`$flexcorrective`](#flexcorrective) - a morph that fires when several controls are up
 - [`$flexdominate`](#flexdominate) - controls that suppress a morph as they rise
+- [`$renamemorph`](#renamemorph) - rename a morph and its script references
 - [`$morphsplitstereo`](#morphsplitstereo) - split one morph into left and right halves
 - [`$wrinklescale`](#wrinklescale) - generate wrinkle values for a morph
 
@@ -162,6 +163,25 @@ the suppression to both the `L` and `R` halves.
 > The morph must already have a rule from `$flexrule` or `$flexcorrective`.
 > Dominating a morph that is driven straight from its controller is a compile
 > error - there is no rule for the suppression to attach to.
+
+---
+
+## $renamemorph
+
+```
+$renamemorph <morph> <newname>
+```
+
+Renames a morph in every loaded `$rendermesh` and updates its references in flex
+rules and other script commands. Names are case-insensitive, and the command may
+appear before or after the mesh or references it affects.
+
+```
+$renamemorph smile smile_wide
+```
+
+Renames run in script order, so they can be chained. The compile fails if the
+source morph does not exist or the new name is already used by any loaded mesh.
 
 ---
 

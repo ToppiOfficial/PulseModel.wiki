@@ -109,7 +109,7 @@ shape. Several `$physicsshape` lines may appear in one `$physicsmodel`.
 | Mode | Geometry |
 |---|---|
 | `fromfile` | An authored collision mesh loaded from disk (`.dmx` or `.smd`). |
-| `fromrendermesh` | The same, but reusing a mesh already declared with [`$rendermesh`](rendermesh) instead of a separate file. |
+| `fromrendermesh` | Generates collision hulls by convex decomposition from one named mesh already declared with [`$rendermesh`](rendermesh). |
 | `fromrender` | No authored hull at all - hulls are **generated** from the render geometry by convex decomposition. |
 
 Compiler messages identify shapes by their bone, render mesh, or source file.
@@ -127,7 +127,7 @@ Use bone names when setting joint constraints and per-body properties.
 
 Framing is applied as scale, then rotation, then translation.
 
-### Options for fromfile and fromrendermesh
+### Options for fromfile
 
 | Option | Default | Effect |
 |---|---|---|
@@ -145,23 +145,37 @@ Framing is applied as scale, then rotation, then translation.
 modelled as one solid piece cannot become a ragdoll either way - the geometry has
 to be rigged per bone and imported with `perjoint`.
 
-### Options for fromrender
+### Options for fromrender and fromrendermesh
 
-Generation settings, used only when hulls are computed from render geometry.
+Both modes use the same convex decomposition pipeline. `fromrendermesh` limits its input to the named mesh. `importtype`, `concave`, and `remove2d` are exclusive to `fromfile` and are rejected by both generation modes.
 
 | Option | Default | Effect |
 |---|---|---|
 | `decimationfactor <f>` | `0.22` | Fraction of each generated hull's vertices to keep. Higher fits tighter and costs more. |
 | `concavity <f>` | `0.04` | How closely the hulls follow concave detail. Lower is tighter and produces more pieces. |
 | `maxhulls <n>` | `128` | Ceiling on generated pieces. |
+| `maxdepth <n>` | `4` | Maximum decomposition recursion depth, from `0` to `10`. |
 | `cullweight <f>` | `0.42` | Minimum weight a vertex must carry on this body's bone for its face to be included. |
 | `extrabone <bone>` | - | Also pulls in geometry weighted to this bone. Repeatable. |
-| `excludemesh <rendermesh>` | - | Leaves a render mesh out of the generation. Repeatable. |
+| `excludemesh <rendermesh>` | - | **fromrender only.** Leaves a render mesh out of generation. Repeatable; rejected by `fromrendermesh`. |
 
-Without `parentbone`, `fromrender` builds one body from the whole render mesh
-bound to the root - the usual case for a prop. With `parentbone`, it carves a
-single body out of a skinned character, and that is when `cullweight`,
-`extrabone` and `excludemesh` matter.
+Without `parentbone`, either generation mode builds one body bound to the root.
+`fromrender` uses the whole render model, while `fromrendermesh` uses only the
+named mesh. With `parentbone`, both filter that geometry by bone weights using
+`cullweight` and optional `extrabone` entries. `excludemesh` applies only to
+`fromrender`, with or without `parentbone`.
+
+For example, generate collision from a single declared render mesh:
+
+```
+$physicsmodel {
+    $physicsshape fromrendermesh "body" {
+        concavity 0.04
+        maxhulls 8
+        maxdepth 4
+    }
+}
+```
 
 `decimationfactor` is clamped to `0.1` - `1.0`, `cullweight` to `0` - `1`, and
 `maxhulls` to 128.
