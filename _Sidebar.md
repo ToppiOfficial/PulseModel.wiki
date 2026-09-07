@@ -2,6 +2,7 @@
 
 **Model setup**
 - [Model setup](model-setup)
+- [Cull methods](cull-methods)
 - [$modelbudget](modelbudget)
 - [DMX rig import](datamodel-import)
 
