@@ -1,5 +1,10 @@
 ### [PulseModel](Home)
 
+**Model setup**
+- [Model setup](model-setup)
+- [$modelbudget](modelbudget)
+- [DMX rig import](datamodel-import)
+
 **Geometry**
 - [Render meshes](rendermesh)
 - [Model groups](modelgroup)
@@ -23,11 +28,6 @@
 **Animation**
 - [Bind pose and copypose](bindpose-and-copypose)
 - [Rest pose baking](rest-pose)
-
-**Model setup**
-- [Model setup](model-setup)
-- [$modelbudget](modelbudget)
-- [DMX rig import](datamodel-import)
 
 **Script structure**
 - [Conditionals](conditionals)
