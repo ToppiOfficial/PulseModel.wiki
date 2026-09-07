@@ -18,6 +18,7 @@ command is not necessarily supported.
 | [Model groups](modelgroup) | `$modelgroup` / `$model` - bodyparts, bodygroups and direct source files |
 | [Mesh sort order](meshsortorder) | `$meshsortorder` |
 | [Texture groups](texturegroup) | `$texturegroup` - skins |
+| [$lod](lod) | `$lod`, `$shadowlod` - levels of detail |
 
 ## Skeleton
 

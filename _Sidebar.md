@@ -11,6 +11,7 @@
 - [Model groups](modelgroup)
 - [Mesh sort order](meshsortorder)
 - [Texture groups](texturegroup)
+- [$lod](lod)
 
 **Skeleton**
 - [$driverbone](driverbone)
