@@ -1,52 +1,54 @@
 # $setbindpose and $setflex
 
-`$setbindpose` and `$setflex` bake something into the model's rest mesh: `$setbindpose` re-skins the
-geometry to a frame of an animation, `$setflex` applies a fixed amount of a morph.
-
-Both can be used on the same model. Baked morphs follow the bones into the
-chosen pose.
-
-The realistic use for both is producing a static or simple prop out of a model
-that was authored as a full character.
+`$setbindpose` bakes a frame from a pose file into the rest mesh and skeleton.
+`$setflex` applies a fixed amount of a morph to the rest mesh. Both can be used
+on the same model; baked morphs follow the bones into the chosen pose.
 
 ---
 
 ## $setbindpose
 
 ```
-$setbindpose <file> <frame>
+$setbindpose <file> <frame> [meshonly]
 ```
 
-Re-skins every vertex to one frame of a pose file, so the model's rest geometry
-becomes that pose. The file is read as an animation source: it contributes bones
-and animation only, never geometry or materials, and its extension may be left
-off.
+Re-skins every vertex to one frame of a pose file and updates the rest skeleton
+to match. The file is read as an animation source: it contributes bones and
+animation only, never geometry or materials, and its extension may be left off.
 
 ```
 $setbindpose "anims/aim_pose.smd" 0
 ```
 
-May be written once per script.
+May be written once per script. Frames are zero-based. A frame outside the clip
+is clamped with a warning. A file with no animation is a compile error.
 
-> [!WARNING]
-> Do not use this on an animated model. The bone table is **not** moved to match
-> the pose - only the geometry is. The mesh ends up posed while the skeleton
-> stays where it was, and every animation plays on top of that mismatch, so the
-> model deforms wrongly the moment anything moves.
+### Skeleton and animation
 
-> [!IMPORTANT]
-> Pair this with [`$modelarchetype static` or `simple`](model-setup) to make a
-> prop frozen in the chosen pose.
+Bones are matched by name and receive the sampled world-space transforms.
+A bone missing from the pose file follows its moved parent while retaining its
+local offset and rotation. This continues through descendant branches, and
+their weighted vertices follow them. Unmatched roots retain their source pose.
 
-Bones the pose file does not contain are left alone, so a partial pose file only
-moves what it names.
+Animation frames are not rewritten. [`$bindposeanimation` and
+`$bindposesequence`](bindpose-and-copypose) use the resulting compiled bind pose.
 
-A frame outside the clip is clamped with a warning, not rejected. A file with
-no animation at all is a compile error.
+This command neither sets the static prop flag nor collapses the skeleton.
+Normal bone culling still applies. Use
+[`$modelarchetype static` or `simple`](model-setup) separately when a collapsed
+prop is wanted; omit those archetypes when the model needs its skeleton.
 
-Unlike stock's `$staticproppose`, this neither sets the static prop flag nor
-collapses the skeleton. Ask for that separately with
-[`$modelarchetype static`](model-setup).
+### Mesh-only compatibility
+
+Add `meshonly` on the same line to preserve the earlier behavior:
+
+```
+$setbindpose "anims/aim_pose.smd" 0 meshonly
+```
+
+Only the mesh is posed; the rest skeleton remains unchanged. Bones absent from
+the pose file stay in their source pose instead of following the posed parent.
+Animations therefore act on geometry already baked away from that skeleton.
 
 ---
 

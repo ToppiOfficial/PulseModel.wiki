@@ -4,7 +4,7 @@ These commands create animation from existing poses without a separate
 animation source file.
 
 `$bindposeanimation` and `$bindposesequence` make a clip out of the model's
-**bind pose** - the skeleton exactly as the mesh was rigged. `copypose` is an
+**compiled bind pose**, including changes from [`$setbindpose`](rest-pose). `copypose` is an
 option on `$animation` and `$sequence` that holds one frame of another clip
 across a range of frames in this one.
 
@@ -21,7 +21,7 @@ $bindposeanimation <name> [options]
 ```
 
 The same command as `$animation`, minus the file. The clip is the model's bind
-pose: the skeleton as loaded, including anything `$definebone` added.
+pose, including changes from `$setbindpose` and anything `$definebone` added.
 
 It is one frame long unless `numframes` asks for more, and takes every option
 `$animation` takes, so the pose can be adjusted, rotated or scaled like any other

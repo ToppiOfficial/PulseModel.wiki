@@ -6,7 +6,7 @@ handling, and target VTX format.
 | Command | Replaces |
 |---|---|
 | `$modelarchetype` | `$staticprop`, `$simpleprop` |
-| `$transformmodel` | `$origin`, `$rotatemodel`/`$upaxis` rotation, `$scale` |
+| `$transformmodel` | `$origin`, `$upaxis` rotation, `$scale` |
 | `$renderpass` | `$opaque`, `$mostlyopaque` |
 | `$vtxformat` | nothing - it is new |
 

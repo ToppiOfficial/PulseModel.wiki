@@ -8,7 +8,7 @@ compiled model. Together the two commands replace stock QC's `$body`, `$model`
 and `$bodygroup`.
 
 An optional block edits the mesh as it loads: filtering out meshes, culling
-bones, welding, decimating and attaching legacy morph files. The source file on
+bones, welding, inflating, flipping normals, decimating and attaching legacy morph files. The source file on
 disk is never modified.
 
 For an unedited mesh, `$modelgroup` / `$model` can also load a filename directly,
@@ -59,6 +59,8 @@ $rendermesh <name> "<file>" {
     $removemeshword <keyword>
     $skinnedbonecull <aggressive|tree>
     $weld [seams]
+    $inflate <float>
+    $flipnormals
     $decimate <factor>
     $nomorph
     $vta "<file>" { flex "<name>" frame <index> [position <f>] [decay <f>] ... }
@@ -139,6 +141,46 @@ differing UVs, fusing texture seams; without it a UV split keeps its own vertex.
 > Welding averages normals, so intentional hard edges (mechanical parts, creased
 > armor) smooth out. Use it to repair an exporter that split everything, not as a
 > routine optimization.
+
+### $inflate
+
+```
+$inflate <float>
+```
+
+Moves each vertex along its normal by the given distance in model units.
+Positive values expand an outward-facing mesh, negative values shrink it, and
+`0` (the default) leaves it unchanged. The value must be finite.
+
+This offsets the existing surface without duplicating vertices or faces or
+adding a second shell. It changes the surface along its normals rather than
+scaling the model around an origin. Morph targets receive the same normal-based
+offset, including those imported through `$vta` or `$vca`.
+
+```
+$rendermesh body "meshes/body.dmx" {
+    $inflate 0.5
+}
+```
+
+Inflation runs after welding and morph loading, before `$flipnormals` and
+decimation. Writing `$flipnormals` first does not reverse the inflation direction.
+
+### $flipnormals
+
+```
+$flipnormals
+```
+
+Inverts the mesh's vertex normals and reverses triangle winding, turning its
+faces inside out. Morph normal deltas are inverted too. Vertex positions and
+the number of vertices and faces stay unchanged.
+
+```
+$rendermesh lining "meshes/lining.dmx" {
+    $flipnormals
+}
+```
 
 ### $decimate
 
