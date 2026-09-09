@@ -7,8 +7,9 @@ They cover two separate things and keep two separate lists: `$addsearchdir` is
 for **source files** - meshes, animations, pose files, `.vrd`, `.vta` -
 and `$addincludesearchdir` is for the scripts [`$include`](include) pulls in.
 
-These commands replace stock QC's `$pushd` and `$popd`. Use them to find shared
-assets without changing the paths elsewhere in the script.
+Stock QC's `$pushd` and `$popd` are also accepted. Prefer `$addsearchdir` /
+`$addincludesearchdir` to find shared assets without changing the paths elsewhere
+in the script.
 
 ## Syntax
 

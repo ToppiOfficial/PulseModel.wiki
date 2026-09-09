@@ -4,14 +4,14 @@
 a mesh source file (`.dmx`, `.smd` or `.fbx`) and gives it a name the rest of the
 script can refer to. It does not draw anything on its own - a
 [`$modelgroup`](modelgroup) has to reference the name before the mesh reaches the
-compiled model. Together the two commands replace stock QC's `$body`, `$model`
-and `$bodygroup`.
+compiled model. Together the two commands cover what stock QC splits across
+`$body`, `$model` and `$bodygroup`, which are also still accepted.
 
 An optional block edits the mesh as it loads: filtering out meshes, culling
 bones, welding, inflating, flipping normals, decimating and attaching legacy morph files. The source file on
 disk is never modified.
 
-For an unedited mesh, `$modelgroup` / `$model` can also load a filename directly,
+For an unedited mesh, `$modelgroup` can also load a filename directly,
 provided it includes `.smd`, `.dmx`, or `.fbx`. This creates a private render mesh
 without a named alias or the editing/filtering options below. See
 [direct source files and caveats](modelgroup#direct-source-files).

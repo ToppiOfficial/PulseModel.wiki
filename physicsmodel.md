@@ -4,9 +4,10 @@
 geometry, the ragdoll constraints, per-body mass and damping, and which bodies
 are allowed to collide with each other.
 
-It replaces stock QC's `$collisionmodel` and `$collisionjoints`. Collision
-geometry rigged to one bone produces a rigid body; geometry rigged across
-several bones can produce a ragdoll.
+It gathers into one block what stock QC splits across `$collisionmodel` and
+`$collisionjoints`. Those legacy commands are still accepted; `$physicsmodel` is
+PulseModel's unified form. Collision geometry rigged to one bone produces a rigid
+body; geometry rigged across several bones can produce a ragdoll.
 
 ## Syntax
 

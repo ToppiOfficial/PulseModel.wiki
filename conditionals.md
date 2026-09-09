@@ -39,6 +39,28 @@ openers, and can be chained as far as needed.
 
 Blocks may contain any commands, including other conditionals.
 
+## Where a conditional can go
+
+A conditional resolves wherever it is written - at the top level, inside another
+conditional, and **inside a command's own `{ }` block**. The winning branch is
+spliced in place as if its lines had been typed there, so a block can switch
+individual options on and off, not just whole commands.
+
+```
+$sequence "walk" "walk_anim" fps 30 {
+    $if footstep_sounds {
+        event AE_CL_PLAYSOUND 12 "npc/footstep"
+    }
+    $switch game {
+        $case "l4d2" { fadein 0.1 }
+        $default {}
+    }
+}
+```
+
+The same works inside any braced body - `$weightlist`, `$bodygroup`, and the
+rest.
+
 ## $if - test a value
 
 `$if` evaluates a condition made of variables, values and operators.
@@ -204,3 +226,10 @@ Only conditions are checked that way. The **contents** of a branch that loses
 are never read at all - undefined variables, unknown commands and missing files
 inside a skipped block cost nothing and report nothing. A block only fails once
 its condition actually selects it.
+
+> [!IMPORTANT]
+> One exception applies when a conditional sits **inside another command's
+> block**: a `$name$` expansion is resolved even in a branch that loses, so the
+> variable it names must exist. Bare variable names in the condition, unknown
+> commands and missing files in a losing branch still cost nothing - only
+> `$name$` expansions are affected.

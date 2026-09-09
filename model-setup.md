@@ -3,12 +3,15 @@
 These commands set the model type, overall position and scale, transparency
 handling, and target VTX format.
 
-| Command | Replaces |
+Each folds several stock studiomdl commands into one. The legacy commands still
+work unchanged; these are the unified PulseModel form of the same setup.
+
+| Command | Legacy commands (still accepted) |
 |---|---|
 | `$modelarchetype` | `$staticprop`, `$simpleprop` |
-| `$transformmodel` | `$origin`, `$upaxis` rotation, `$scale` |
+| `$transformmodel` | `$origin`, `$scale`, `$upaxis` |
 | `$renderpass` | `$opaque`, `$mostlyopaque` |
-| `$vtxformat` | nothing - it is new |
+| `$vtxformat` | none - it is new |
 
 ---
 
@@ -67,7 +70,9 @@ pre-scaled to line up. Here they are scaled on load along with everything else.
 > silently keep the old scale. Writing it late is a compile error rather than a
 > wrong model.
 
-`angles` writes the same slot as `$upaxis`, so whichever appears last wins.
+`$origin` and `$scale` are accepted as legacy aliases writing the same slots as
+the `origin` and `scale` clauses. `angles` writes the same slot as `$upaxis`, so
+whichever appears last wins.
 
 ---
 

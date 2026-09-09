@@ -1,9 +1,10 @@
-# $modelgroup / $model
+# $modelgroup
 
-`$modelgroup` declares one body part of the model and the meshes it can draw, replacing stock
-QC's `$body`, `$model` and `$bodygroup` with a single command. `$model` is an
-alias for `$modelgroup` in PulseQC, with the same syntax. Each mesh reference
-can be a declared [`$rendermesh`](rendermesh) name or an explicit source filename.
+`$modelgroup` declares one body part of the model and the meshes it can draw,
+folding stock QC's `$body`, `$model` and `$bodygroup` into a single command.
+Those legacy studiomdl commands are still accepted, each with its own syntax;
+`$modelgroup` is PulseModel's unified form. Each mesh reference can be a declared
+[`$rendermesh`](rendermesh) name or an explicit source filename.
 
 A group written inline is a fixed part that is always drawn. A group written as
 a block is a switchable bodygroup, selectable in-game with `SetBodygroup` or from
@@ -69,7 +70,7 @@ A plain name is a `$rendermesh` reference; the compiler does not guess a file
 extension here. Files use the normal [source search directories](search-dirs).
 
 ```text
-$model "body" "meshes/body.dmx"
+$modelgroup "body" "meshes/body.dmx"
 
 $modelgroup headwear {
     blank

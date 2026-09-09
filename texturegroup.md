@@ -64,9 +64,19 @@ the set, so a typo or a renamed material cannot pass silently.
 Materials that only ever appear as a replacement are kept even though no mesh
 uses them directly. They will not be dropped as unused.
 
-## Difference from stock QC
+## Legacy positional format
 
-Stock `$texturegroup` lists a full row of materials per group and pairs them with
-row 0 by position, so every row has to repeat every material in the same order.
-Here each line names both sides of the swap, so a skin lists only what changes
-and the ordering is irrelevant.
+The stock studiomdl format is also accepted: a full row of materials per group,
+paired with row 0 by position, so every row repeats every material in the same
+order.
+
+```
+$texturegroup skinfamilies {
+    { "body_blue" "trim_blue" }
+    { "body_red"  "trim_red"  }
+    { "body_green" "trim_blue" }
+}
+```
+
+The `$set` form above is PulseModel's alternative: each line names both sides of
+one swap, so a skin lists only what changes and the ordering is irrelevant.

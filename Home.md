@@ -3,19 +3,20 @@
 **PulseModel** is a Source-engine model compiler. It takes a `.pulseqc` compile
 script plus DMX, SMD or FBX sources and writes `.mdl`, `.vvd`, `.vtx` and `.phy`.
 
-The compile script is **not stock QC**. Commands are added, renamed and changed,
-and an unrecognised `$command` is a hard error.
+The compile script is **not stock QC**, but it accepts the standard studiomdl
+command surface and adds its own commands on top - often a single unified command
+folding several legacy ones. An unrecognised `$command` is a hard error.
 
-These pages describe PulseModel additions and changes. For commands shared
-with stock studiomdl, use the corresponding Source documentation. An unlisted
-command is not necessarily supported.
+These pages describe the PulseModel additions. For commands shared with stock
+studiomdl, use the corresponding Source documentation. An unlisted command is
+not necessarily supported.
 
 ## Geometry
 
 | Page | Commands |
 |---|---|
 | [Render meshes](rendermesh) | `$rendermesh` and its mesh edit options |
-| [Model groups](modelgroup) | `$modelgroup` / `$model` - bodyparts, bodygroups and direct source files |
+| [Model groups](modelgroup) | `$modelgroup` - bodyparts, bodygroups and direct source files |
 | [Mesh sort order](meshsortorder) | `$meshsortorder` |
 | [Texture groups](texturegroup) | `$texturegroup` - skins |
 | [$lod](lod) | `$lod`, `$shadowlod` - levels of detail |
