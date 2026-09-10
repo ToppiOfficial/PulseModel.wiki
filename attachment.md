@@ -50,8 +50,7 @@ A bone whose name collides with a clause keyword (`bone`, `origin`, `rigid`,
 
 ## Vertex selectors
 
-`flexgroup`, `flexmorph` and `material` replace stock's separate
-`$attachmentbyverts`. Each one selects a set of vertices; the attachment is
+Each one selects a set of vertices; the attachment is
 placed at the **average position** of everything selected.
 
 | Clause | Selects |
