@@ -29,14 +29,7 @@ Warnings are printed and the compile continues. A model that built
 "successfully" can still have dropped an attachment slot, ignored a hitbox
 import or skipped a flex rule. Read the output.
 
-## .qc is accepted, stock QC is not
+## .qc is accepted
 
-The compile script is `.pulseqc`. A file named `.qc` is accepted as the same
-thing - the extension is interchangeable and the parser does not care which one
-it sees.
-
-> [!WARNING]
-> This is not stock QC support. A `.qc` written for studiomdl is parsed as
-> `.pulseqc`, and an unrecognised `$command` is a hard error, so a stock script
-> fails on the first command PulseModel does not have. The extension is accepted;
-> the dialect is not.
+The compile script is `.pulseqc`. But traditional `.qc` is accepted as the same
+thing.
