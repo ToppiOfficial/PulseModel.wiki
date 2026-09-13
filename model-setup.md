@@ -12,6 +12,7 @@ work unchanged; these are the unified PulseModel form of the same setup.
 | `$transformmodel` | `$origin`, `$scale`, `$upaxis` |
 | `$renderpass` | `$opaque`, `$mostlyopaque` |
 | `$vtxformat` | none - it is new |
+| `$nodx80` | none - it is new |
 
 ---
 
@@ -114,3 +115,23 @@ how one script builds both layouts.
 > [!WARNING]
 > The wrong layout can compile successfully but will likely crash in the
 > target engine. Choose the layout for the game or tool that will load the model.
+
+---
+
+## $nodx80
+
+```
+$nodx80
+```
+
+Skip the DirectX 8 `.dx80.vtx` output. At the default layout (`$vtxformat 0`) a
+`.dx80.vtx` is written next to the `.dx90.vtx` for DirectX 8 hardware: it packs
+fewer bones per strip (16 vs 53) and skins flexed geometry in software. `$nodx80`
+turns that off and writes only the `.dx90.vtx`.
+
+Being format `0` does not mean the target uses DirectX 8: the Left 4 Dead engine
+dropped it even though L4D2 is format `0`. A stray `.dx80.vtx` there is harmless -
+the engine ignores it - so `$nodx80` just trims the wasted disk space. Format `1`
+(Alien Swarm and later) never writes a `.dx80.vtx` at all.
+
+The `-nodx80` command-line switch forces the same thing, overriding the script.

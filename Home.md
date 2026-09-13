@@ -55,7 +55,7 @@ not necessarily supported.
 
 | Page | Commands |
 |---|---|
-| [Model setup](model-setup) | `$modelarchetype`, `$transformmodel`, `$renderpass`, `$vtxformat` |
+| [Model setup](model-setup) | `$modelarchetype`, `$transformmodel`, `$renderpass`, `$vtxformat`, `$nodx80` |
 | [Cull methods](cull-methods) | `$bonecullmethod`, `$flexcullmethod`, `$animationcullmethod` |
 | [$modelbudget](modelbudget) | Bone and material ceilings |
 | [DMX rig import](datamodel-import) | `$datamodeljoints`, `$datamodelflexes` |

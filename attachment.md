@@ -13,7 +13,7 @@ clauses.
 ```
 $attachment <name> <bone> [<x> <y> <z>] [absolute] [rigid] [rotate <p> <y> <r>]
 
-$attachment <name> [bone <bone>] [origin <x> <y> <z>] [angles <p> <y> <r>]
+$attachment <name> [inherit <name>] [bone <bone>] [origin <x> <y> <z>] [angles <p> <y> <r>]
                    [rigid] [absolute] [world_align]
                    [flexgroup <name>]... [flexmorph <name>]... [material <name>]...
 ```
@@ -27,6 +27,7 @@ and `angles`.
 
 | Clause | Effect |
 |---|---|
+| `inherit <name>` | Copy every setting from an earlier `$attachment`. Put it first; any clause after it overrides. See below. |
 | `bone <bone>` | The parent bone. |
 | `origin <x> <y> <z>` | Offset from the parent bone. |
 | `angles <p> <y> <r>` | Orientation, in degrees. |
@@ -47,6 +48,26 @@ $attachment "eyes" bone "ValveBiped.Bip01_Head1" origin 0 3.5 0.5 world_align
 
 A bone whose name collides with a clause keyword (`bone`, `origin`, `rigid`,
 `material`…) must be quoted, or it is read as the start of the keyword form.
+
+## Inherit
+
+`inherit <name>` seeds the new attachment with every setting from an
+already-defined one - bone, origin, angles, flags and selectors - so a near-copy
+needs only the fields that differ. Any clause written after `inherit` overrides
+the copied value, so put it first.
+
+```
+$attachment "eye_R" bone "ValveBiped.Bip01_Head1" origin 1.5 3 0.5 angles 0 90 0 rigid
+$attachment "eye_L" inherit "eye_R" origin -1.5 3 0.5
+```
+
+`eye_L` gets the same bone, angles and `rigid` flag as `eye_R`, with only its
+origin changed.
+
+> [!NOTE]
+> The source must be a script `$attachment` defined earlier in the file. An
+> attachment imported from a DMX, or a bare `$declareattachment` slot not yet
+> filled, cannot be inherited from.
 
 ## Vertex selectors
 
