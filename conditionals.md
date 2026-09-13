@@ -1,10 +1,9 @@
 # Conditionals
 
-`$if`, `$elif`, `$ifdef`, `$ifndef` and `$switch` are .pulseqc commands available
-in **PulseModel**. They compile part of a script only when a condition holds, so
-one script can cover several models, several games, or a debug and a release
-build without being copied and edited. `$break` and `$assert` decide what happens
-when a branch is reached.
+`$if`, `$elif`, `$ifdef`, `$ifndef` and `$switch` They compile part of a script 
+only when a condition holds, so one script can cover several models, or a debug and 
+a release compile without being copied and edited. `$break` and `$assert` decide
+what happens when a branch is reached.
 
 They work on **script variables** - the names `$definevariable` sets, or that the
 command line passes in. The branch that wins is compiled exactly as if it had
