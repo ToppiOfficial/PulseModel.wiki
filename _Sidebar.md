@@ -4,6 +4,7 @@
 - [Model setup](model-setup)
 - [Cull methods](cull-methods)
 - [$modelbudget](modelbudget)
+- [$forcewritevertexdata](forcewritevertexdata)
 - [DMX rig import](datamodel-import)
 
 **Geometry**
@@ -11,12 +12,15 @@
 - [Model groups](modelgroup)
 - [Mesh sort order](meshsortorder)
 - [Texture groups](texturegroup)
+- [$collapsematerial](collapsematerial)
 - [$lod](lod)
+- [$lodcmdlist](lodcmdlist)
 
 **Skeleton**
 - [$driverbone](driverbone)
 - [$driveraimat](driveraimat)
 - [$transformbone](transformbone)
+- [$culljigglebones](culljigglebones)
 - [$attachment](attachment)
 
 **Face**
@@ -38,3 +42,7 @@
 
 **Compiler**
 - [Behavior](behavior)
+- [Development](development)
+
+**Subtools**
+- [vmd2valvebiped](vmd2valvebiped)

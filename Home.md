@@ -19,6 +19,7 @@ not necessarily supported.
 | [Model groups](modelgroup) | `$modelgroup` - bodyparts, bodygroups and direct source files |
 | [Mesh sort order](meshsortorder) | `$meshsortorder` |
 | [Texture groups](texturegroup) | `$texturegroup` - skins |
+| [$collapsematerial](collapsematerial) | Merge one material into another |
 | [$lod](lod) | `$lod`, `$shadowlod` - levels of detail |
 
 ## Skeleton
@@ -58,6 +59,7 @@ not necessarily supported.
 | [Model setup](model-setup) | `$modelarchetype`, `$transformmodel`, `$renderpass`, `$vtxformat`, `$nodx80` |
 | [Cull methods](cull-methods) | `$bonecullmethod`, `$flexcullmethod`, `$animationcullmethod` |
 | [$modelbudget](modelbudget) | Bone and material ceilings |
+| [$forcewritevertexdata](forcewritevertexdata) | `.vvd`/`.vtx` for a model with no geometry |
 | [DMX rig import](datamodel-import) | `$datamodeljoints`, `$datamodelflexes` |
 
 ## Script structure
@@ -73,6 +75,12 @@ not necessarily supported.
 | Page | |
 |---|---|
 | [Behavior](behavior) | Things the compiler does for every model |
+
+## Subtools
+
+| Page | |
+|---|---|
+| [vmd2valvebiped](vmd2valvebiped) | MMD motion (`.vmd`) onto a ValveBiped skeleton, as DMX or a compiled `.mdl` |
 
 ---
 

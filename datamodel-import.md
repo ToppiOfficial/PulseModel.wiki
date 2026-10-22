@@ -23,6 +23,13 @@ to find nothing.
 
 ```
 $datamodeljoints <file> [jigglebones] [proceduralbones] [hitboxes] [attachments]
+{
+    $proceduralbones
+    {
+        settriggeraoi <bone> <degrees> frame <n> | framerange <min> <max>
+        removetrigger <bone> frame <n> | framerange <min> <max>
+    }
+}
 
 $datamodelflexes <file> [flexcontroller] [flexcorrective] [flexdominator] [flexrule]
 ```
@@ -70,6 +77,39 @@ $renamehboxset "default" "standing"
 
 Imported attachments land after every attachment written in the script. Use
 [`$declareattachment`](attachment) to pin one to a specific index.
+
+### $proceduralbones
+
+The optional block after `$datamodeljoints` edits the triggers of the procedural
+bones that line imported.
+
+| Option | Effect |
+|---|---|
+| `settriggeraoi <bone> <degrees>` | Sets the angle of influence of the selected triggers. The angle must be greater than 0. |
+| `removetrigger <bone>` | Drops the selected triggers from the bone. |
+
+Each option selects triggers with `frame <n>`, or with `framerange <min> <max>` (both ends included).
+Trigger numbers start at 0 and follow the trigger order in the DMX. Removed triggers do not
+renumber the rest, so every line refers to the file's original order.
+
+The bone must be a procedural bone imported by the same `$datamodeljoints` line,
+and every selected trigger must exist in the file. If a trigger is set twice, the
+first `settriggeraoi` wins and the later one is skipped with a warning. Removing
+every trigger of a bone is a compile error.
+
+```
+$datamodeljoints "meshes/character.dmx" proceduralbones
+{
+    $proceduralbones
+    {
+        settriggeraoi "forearm_twist" 45 framerange 0 2
+        removetrigger "forearm_twist" frame 3
+    }
+}
+```
+
+The first three triggers of `forearm_twist` get a 45 degree angle of influence,
+and the fourth trigger is dropped.
 
 ## $datamodelflexes
 

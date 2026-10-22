@@ -8,7 +8,7 @@ compiled model. Together the two commands cover what stock QC splits across
 `$body`, `$model` and `$bodygroup`, which are also still accepted.
 
 An optional block edits the mesh as it loads: filtering out meshes, culling
-bones, welding, inflating, flipping normals, decimating and attaching legacy morph files. The source file on
+bones, welding, inflating, flipping normals, decimating, adding a toon outline and attaching legacy morph files. The source file on
 disk is never modified.
 
 For an unedited mesh, `$modelgroup` can also load a filename directly,
@@ -57,11 +57,18 @@ Options on one entry do not affect another. Each entry needs a unique name.
 $rendermesh <name> "<file>" {
     $exceptionlist [inclusive|exclusive] { <mesh name> ... }
     $removemeshword <keyword>
+    $cullvertex <stream> <threshold>
     $skinnedbonecull <aggressive|tree>
-    $weld [seams]
-    $inflate <float>
+    $weld [seams] [sharp [<degrees>]]
+    $inflate <float> [material <name> ...]
+    $inflate <float> [mesh <name> ...]
     $flipnormals
+    $scalebone <bone> <factor> [x] [y] [z]
     $decimate <factor>
+    $decimatemesh <factor> <mesh> [<mesh> ...]
+    $use_skeletalaware_decimation
+    $toonoutline <stream> <thickness> [<min> <max>] [noweld] [permaterial]
+                 [forceuseoutline] [materialname <name>] [cdmaterial <dir>]
     $nomorph
     $vta "<file>" { flex "<name>" frame <index> [position <f>] [decay <f>] ... }
     $vca "<file>" [<controller name>]
@@ -109,6 +116,30 @@ $removemeshword "_proxy"
 $removemeshword "shadowmesh"
 ```
 
+### $cullvertex
+
+```
+$cullvertex <stream> <threshold>
+```
+
+Deletes every vertex whose weight in `<stream>` is above `<threshold>`, along
+with every face touching it. `<stream>` names a per-vertex float stream in a DMX
+mesh, written exactly as it is in the file including its `$N` suffix
+(`cullvertex$0`), case-insensitive. Repeatable, one stream per line.
+
+The cull happens as the file loads, before every other option in the block. A
+DmeMesh without the stream is left untouched; a stream no mesh in the file has
+prints a warning. DMX only - an SMD or FBX source is an error.
+
+```
+$rendermesh body "meshes/body.dmx" {
+    $cullvertex "cullvertex$0" 0.5
+}
+```
+
+This removes every face touching a vertex weighted above `0.5` in the
+`cullvertex` vertex group.
+
 ### $skinnedbonecull
 
 ```
@@ -130,22 +161,39 @@ usual.
 ### $weld
 
 ```
-$weld [seams]
+$weld [seams] [sharp [<degrees>]]
 ```
 
 Merges vertices sharing an exact position, within one material and with
 identical bone weights. Normals are averaged. Adding `seams` also merges across
 differing UVs, fusing texture seams; without it a UV split keeps its own vertex.
 
+`sharp` preserves hard edges the way Blender's sharp-edge handling does: two
+vertices at the same position whose normals were authored split stay separate
+instead of averaging into one smooth normal. Everything else still welds.
+
+The optional `<degrees>` is a tolerance, not a smoothing angle - normals that
+differ by less than it merge anyway. Leave it off to keep every authored split,
+or give a small value (5-30) to fuse near-identical normals an exporter wrote
+with slightly different floats.
+
+```
+$weld                  // merge everything, all normals averaged
+$weld sharp            // merge, but never smooth an authored hard edge
+$weld seams sharp 30   // also fuse UV seams; normals within 30 deg merge
+```
+
 > [!WARNING]
-> Welding averages normals, so intentional hard edges (mechanical parts, creased
-> armor) smooth out. Use it to repair an exporter that split everything, not as a
-> routine optimization.
+> Plain `$weld` averages normals, so intentional hard edges (mechanical parts,
+> creased armor) smooth out. Use `$weld sharp` when the mesh has hard edges worth
+> keeping, and plain `$weld` only to repair an exporter that split everything.
 
 ### $inflate
 
 ```
 $inflate <float>
+$inflate <float> material <name> [<name> ...]
+$inflate <float> mesh <name> [<name> ...]
 ```
 
 Moves each vertex along its normal by the given distance in model units.
@@ -157,11 +205,28 @@ adding a second shell. It changes the surface along its normals rather than
 scaling the model around an origin. Morph targets receive the same normal-based
 offset, including those imported through `$vta` or `$vca`.
 
+With no scope the whole source inflates. `material` limits it to vertices using
+the named materials - the path and extension are ignored, so `body` matches
+`models/char/body.vmt`. `mesh` limits it to the named meshes inside the source
+file, the same names `$exceptionlist` uses.
+
+`$inflate` is repeatable and the lines run in script order, so a whole-source
+pass followed by a scoped one stacks on the vertices both select.
+
 ```
 $rendermesh body "meshes/body.dmx" {
     $inflate 0.5
+    $inflate -0.25 material "hood" "cape"
+    $inflate 1.0 mesh "shell"
 }
 ```
+
+A scope that matches no vertex is a compile error, and a mesh name may appear in
+only one `$inflate mesh` line.
+
+> [!WARNING]
+> `mesh` needs named meshes, so it is DMX and FBX only - an SMD has none. Use
+> `material` there.
 
 Inflation runs after welding and morph loading, before `$flipnormals` and
 decimation. Writing `$flipnormals` first does not reverse the inflation direction.
@@ -182,6 +247,40 @@ $rendermesh lining "meshes/lining.dmx" {
 }
 ```
 
+### $scalebone
+
+```
+$scalebone <bone> <factor> [x] [y] [z]
+```
+
+Scales a bone around its own origin, along its own bind-pose axes, and bakes
+the result into this render mesh. It works like scaling a bone in Blender's pose
+mode and applying it. Vertices move in proportion to the weight they have on the
+bone or any of its children. Normals, tangents and morph deltas are updated to
+match, and the child bones' positions move with the scale.
+
+With no axes, the bone scales on all three. Listing axes limits the scale to
+those axes, in any combination, and the others stay at 1. `<factor>` must be
+greater than 0. An unknown bone name is an error. Repeatable.
+
+A child with its own `$scalebone` scales relative to its parent: its factor
+stacks on top of the parent's, whatever order the lines are written in.
+
+```
+$rendermesh body "meshes/body.dmx" {
+    $scalebone "ValveBiped.Bip01_Head1" 1.3
+    $scalebone "ValveBiped.Bip01_L_UpperArm" 2
+    $scalebone "ValveBiped.Bip01_L_Forearm" 0.5 y
+}
+```
+
+The head grows by 1.3 on every axis. The whole left arm doubles in size, and the
+forearm gets an extra 0.5 on its own y axis.
+
+> [!NOTE]
+> When a child's axes don't line up with its parent's, a non-uniform parent
+> scale shears the child instead of scaling it cleanly, as it does in Blender.
+
 ### $decimate
 
 ```
@@ -194,6 +293,97 @@ roughly half the triangles. The factor must be above `0` and at most `1.0`
 
 This affects the mesh everywhere it is used. To lower detail only at distance,
 use `decimatemodel` inside `$lod` instead.
+
+### $decimatemesh
+
+```
+$decimatemesh <factor> <mesh> [<mesh> ...]
+```
+
+The same as `$decimate`, limited to the named meshes inside the source file (DMX
+or FBX mesh names). The names must be on the same line as the command. Meshes not
+listed are left alone, and a mesh may appear in only one `$decimatemesh` line.
+
+`$decimate` and `$decimatemesh` lines run in script order, so a `$decimate` after
+a `$decimatemesh` reduces the named meshes again.
+
+```
+$rendermesh "body" "body.dmx"
+{
+    $decimatemesh 0.3 "hair" "beard"
+    $decimatemesh 0.6 "jacket"
+}
+```
+
+### $use_skeletalaware_decimation
+
+```
+$use_skeletalaware_decimation
+```
+
+Makes every `$decimate` and `$decimatemesh` in this block take the rig into account. Triangles
+driven by different bones are harder to merge, so small weighted parts like
+fingers keep their shape instead of vanishing first. Parts moved by a single
+bone still reduce normally.
+
+Its position in the block does not matter. Without it, decimation uses shape
+alone. A mesh with one bone or none decimates the same either way.
+
+```
+$rendermesh "body" "body.dmx"
+{
+    $use_skeletalaware_decimation
+    $decimate 0.5
+}
+```
+
+### $toonoutline
+
+```
+$toonoutline <stream> <thickness> [<min> <max>] [noweld] [permaterial]
+             [forceuseoutline] [materialname <name>] [cdmaterial <dir>]
+```
+
+Adds an inverse-hull outline: a copy of the mesh, pushed out along its normals,
+turned inside out and given its own material. The original mesh is unchanged.
+
+`<stream>` names a per-vertex float stream in a DMX 22 mesh, written exactly as
+it is in the file including its `$N` suffix (`toonoutline_weight$0`,
+`outline$1`), case-insensitive. Each vertex is pushed out by `<thickness>` ×
+its weight. Faces with a corner weight outside
+`<min>`-`<max>` (default `0.1`-`1.0`) get no outline.
+
+A DmeMesh without the stream counts as weight `0`. `forceuseoutline` makes it
+`1.0` instead; meshes with the stream keep their weights. A stream no mesh in the
+file has is an error unless `forceuseoutline` is given, which is also how SMD and
+FBX sources are outlined. If nothing ends up outlined, the compile fails.
+
+> [!TIP]
+> Export the weights with PulseSrcOps (a fork of Blender Source Tools), which
+> writes any `name$N` vertex group as a DMX vertex stream, or with any DMX
+> exporter that supports custom vertex data.
+
+| Option | Result |
+|---|---|
+| `noweld` | Don't weld the outline's seams. By default the outline is welded so hard edges and UV seams don't split the line. |
+| `permaterial` | One `<material>_toonoutline` per source material instead of a single outline material. `materialname` changes the suffix. |
+| `materialname <name>` | Sets the outline material name, default `toonoutline`. With `permaterial` it becomes the suffix: `materialname ink` gives `skin_ink`. |
+| `cdmaterial <dir>` | Folder under `materials/` for the outline materials. Works with every other option. |
+
+```
+$rendermesh body "meshes/body.dmx" {
+    $decimate 0.6
+    $toonoutline "toonoutline_weight$0" 0.4 0.2 1.0 permaterial cdmaterial "models/mychar/outline/"
+}
+```
+
+This outlines every face whose weights are all at least `0.2`, giving
+materials such as `models/mychar/outline/skin_toonoutline`.
+
+`$toonoutline` always runs last in the block, after `$inflate`, `$scalebone`,
+`$flipnormals` and `$decimate`. A `decimatemodel` LOD reduces the outline too.
+Flexes move the outline with the face and re-aim its offset along the flexed
+normal, which needs normal deltas in the DMX.
 
 ### $nomorph
 

@@ -36,7 +36,11 @@ $lod 15 {
 
 $lod 40 {
     decimateallmodel 0.25
+    use_skeletalaware_decimation
     removemeshword "detail"
+    replacematerialword "cloth2" "cloth2_general"
+    collapsejigglebones
+    collapseproceduralbones
     nomorphs
 }
 
@@ -104,6 +108,32 @@ Priority per model is `replacemodel`, then `decimatemodel`, then
 `decimateallmodel`. A model matched by none of the three keeps its full-detail
 geometry at this LOD.
 
+### removesmallmeshes
+
+```
+removesmallmeshes <size> [<model> ...]
+```
+
+Drops disconnected geometry islands smaller than `<size>` units from this LOD.
+Each mesh is split into connected components by shared vertex position; a
+component whose bounding box is smaller than `<size>` on every axis is removed.
+`<size>` must be positive.
+
+With no model names it applies to every model in the LOD. Name one or more
+`$rendermesh` models to restrict it to those.
+
+```
+$lod 40 {
+    decimateallmodel 0.25
+    removesmallmeshes 2.0 body
+}
+```
+
+It runs before decimation, so the simplifier is not spent on islands that are
+about to be dropped. A model that has no `replacemodel` / `decimatemodel` /
+`decimateallmodel` entry still gets a trimmed copy of its full-detail geometry
+for this LOD.
+
 ### removemesh
 
 ```
@@ -136,6 +166,30 @@ shader for distant geometry. The replacement is referenced by name and does not
 join the model's material table, so it does not count against
 [`$modelbudget`](modelbudget) material limits.
 
+Source and registered replacement names support exact, case-insensitive DMX
+basename lookup. Full stored paths are accepted and take precedence. Registered
+names retain their resolved full paths; an unregistered replacement remains an
+external material name and is written as supplied.
+
+### replacematerialword
+
+```
+replacematerialword <word> <replacement>
+```
+
+Replaces all materials whose base names contain `<word>`, case-insensitively,
+ignoring DMX paths. The word must not be empty. The destination must be an
+existing render-source or skin material, matched exactly and case-insensitively
+by full path or basename. A missing destination is a compile error.
+
+For example, `replacematerialword "cloth2" "cloth2_general"` replaces
+`cloth2_metal1` and `cloth2_fabric` with `cloth2_general`, skipping the destination
+itself. Explicit `replacematerial` entries take precedence; otherwise the first
+matching word rule wins. Rules do not chain through replacement names.
+
+This replaces materials only; UVs and mesh batches remain unchanged. Use
+`removemeshword` to delete matching geometry instead.
+
 ## Bone options
 
 ### replacebone
@@ -160,7 +214,39 @@ bones or cloth chains on far LODs without listing each bone.
 
 If the named bone did not survive bone culling, the option is silently ignored.
 
+### collapsejigglebones
+
+```
+collapsejigglebones
+```
+
+Reweights jiggle-bone vertices onto their parents for this LOD. Nested chains
+resolve to the final surviving ancestor. Root bones remain unchanged. Existing
+`replacebone` and `bonetreecollapse` mappings take precedence.
+
+### collapseproceduralbones
+
+```
+collapseproceduralbones
+```
+
+The same parent collapse for quat-interp and aim-at output/helper bones. Jiggle
+bones, driver bones and aim targets are not selected by this option.
+
+Both options affect LOD vertex weights and bone-use flags, not model-wide
+procedural definitions. Other children, attachments or runtime uses may still
+require a selected bone.
+
 ## Other options
+
+### lodcmdlist
+
+```
+lodcmdlist <name>
+```
+
+Inserts the options of a [`$lodcmdlist`](lodcmdlist) at this point, as if they
+were written inline.
 
 ### nomorphs / nofacial
 
@@ -172,6 +258,17 @@ Disables facial animation for this LOD, so flexed geometry is not carried in the
 LOD's strip data. `nofacial` is the same option. `$shadowlod` has this on by
 default.
 
+### use_skeletalaware_decimation
+
+```
+use_skeletalaware_decimation
+```
+
+Makes `decimatemodel` and `decimateallmodel` in this LOD take the rig into
+account, so small weighted parts like fingers survive the reduction. It applies
+to this LOD only. See [`$use_skeletalaware_decimation`](rendermesh#use_skeletalaware_decimation)
+on `$rendermesh` for how it behaves.
+
 ### use_shadowlod_materials
 
 ```
@@ -182,8 +279,15 @@ Tells the engine to render shadows with the shadow LOD's own materials rather
 than substituting a depth-only material. Only meaningful inside `$shadowlod`;
 on a plain `$lod` it is accepted and ignored.
 
+Without this option, the default shadow material override generally makes
+material replacements unnecessary for opaque shadows. Enable it when actual
+materials are needed, such as transparency-dependent shadows. Material
+replacement alone does not reduce mesh batch counts.
+
 ## Notes
 
+- Options apply to both `$lod` and `$shadowlod`, except where noted. Replacement
+  and collapse rules affect only their containing block.
 - LOD geometry goes through the same bone pipeline as the rest of the model, so
   a `replacemodel` mesh or a decimated source is remapped along with everything
   else.

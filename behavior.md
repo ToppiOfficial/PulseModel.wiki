@@ -33,3 +33,4 @@ import or skipped a flex rule. Read the output.
 
 The compile script is `.pulseqc`. But traditional `.qc` is accepted as the same
 thing.
+
