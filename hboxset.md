@@ -2,7 +2,6 @@
 
 `$hboxset` declares
 a named set of hitboxes - the boxes the game traces bullets and melee against.
-`$hitboxset` is accepted as the same command.
 
 Braces are optional. Hitboxes may be written inside an `$hboxset { }` block or
 as top-level `$hbox` commands, like stock QC. Each `$hboxset` declaration creates
