@@ -5,9 +5,6 @@ rotates a bone's **bind pose** - where the bone sits when the model is at rest -
 after the skeleton has been built, and decides what follows it: the mesh, the
 child bones, the animations, the hitboxes.
 
-It is the merged replacement for stock QC's `$rotatebone` and `$movebone`, with
-the re-skinning options those never had.
-
 Use it to fix a rig you cannot re-export: an arm resting at the wrong angle, a
 weapon bone in the wrong place, a skeleton that needs its rest pose adjusted to
 match animations authored against a different rig.
