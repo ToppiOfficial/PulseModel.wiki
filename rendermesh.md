@@ -8,8 +8,9 @@ compiled model. Together the two commands cover what stock QC splits across
 `$body`, `$model` and `$bodygroup`, which are also still accepted.
 
 An optional block edits the mesh as it loads: filtering out meshes, culling
-bones, welding, inflating, flipping normals, decimating, adding a toon outline and attaching legacy morph files. The source file on
-disk is never modified.
+bones, scaling bones, decimating, attaching legacy morph files, and running
+ordered selection, geometry and weight edits through
+[`$meshedit`](#meshedit). The source file on disk is never modified.
 
 For an unedited mesh, `$modelgroup` can also load a filename directly,
 provided it includes `.smd`, `.dmx`, or `.fbx`. This creates a private render mesh
@@ -56,19 +57,12 @@ Options on one entry do not affect another. Each entry needs a unique name.
 ```
 $rendermesh <name> "<file>" {
     $exceptionlist [inclusive|exclusive] { <mesh name> ... }
-    $removemeshword <keyword>
-    $cullvertex <stream> <threshold>
     $skinnedbonecull <aggressive|tree>
-    $weld [seams] [sharp [<degrees>]]
-    $inflate <float> [material <name> ...]
-    $inflate <float> [mesh <name> ...]
-    $flipnormals
     $scalebone <bone> <factor> [x] [y] [z]
     $decimate <factor>
     $decimatemesh <factor> <mesh> [<mesh> ...]
     $use_skeletalaware_decimation
-    $toonoutline <stream> <thickness> [<min> <max>] [noweld] [permaterial]
-                 [forceuseoutline] [materialname <name>] [cdmaterial <dir>]
+    $meshedit { <operation> ... }
     $nomorph
     $vta "<file>" { flex "<name>" frame <index> [position <f>] [decay <f>] ... }
     $vca "<file>" [<controller name>]
@@ -99,46 +93,8 @@ cannot pass silently.
 
 > [!WARNING]
 > DMX and FBX only. An SMD groups its triangles by material and has no named
-> meshes, so `$exceptionlist` on an SMD is an error - use `$removemeshword`.
-
-### $removemeshword
-
-```
-$removemeshword <keyword>
-```
-
-Drops every face whose **material** name contains the keyword (case-insensitive,
-matched anywhere in the name). Repeatable, works on any source format, and is
-independent of `$exceptionlist`.
-
-```
-$removemeshword "_proxy"
-$removemeshword "shadowmesh"
-```
-
-### $cullvertex
-
-```
-$cullvertex <stream> <threshold>
-```
-
-Deletes every vertex whose weight in `<stream>` is above `<threshold>`, along
-with every face touching it. `<stream>` names a per-vertex float stream in a DMX
-mesh, written exactly as it is in the file including its `$N` suffix
-(`cullvertex$0`), case-insensitive. Repeatable, one stream per line.
-
-The cull happens as the file loads, before every other option in the block. A
-DmeMesh without the stream is left untouched; a stream no mesh in the file has
-prints a warning. DMX only - an SMD or FBX source is an error.
-
-```
-$rendermesh body "meshes/body.dmx" {
-    $cullvertex "cullvertex$0" 0.5
-}
-```
-
-This removes every face touching a vertex weighted above `0.5` in the
-`cullvertex` vertex group.
+> meshes, so `$exceptionlist` on an SMD is an error - use `$selectmaterial` in a
+> [`$meshedit`](#meshedit) block.
 
 ### $skinnedbonecull
 
@@ -154,98 +110,11 @@ shared skeleton export gives each body part the full rig.
 | `tree` | Keeps the parent chain above each skinned bone, so the hierarchy stays intact. |
 | `aggressive` | Keeps only bones that are actually skinned; a dropped parent's transform is folded into what remains below it. |
 
-This adds to the compiler's own bone collapse rather than replacing it. Bones
+It runs after every `$meshedit` block, so bones skinned only by deleted geometry
+are dropped too. This adds to the compiler's own bone collapse rather than
+replacing it. Bones
 kept alive by attachments, hitboxes, `$definebone` or `$donotcollapse` survive as
 usual.
-
-### $weld
-
-```
-$weld [seams] [sharp [<degrees>]]
-```
-
-Merges vertices sharing an exact position, within one material and with
-identical bone weights. Normals are averaged. Adding `seams` also merges across
-differing UVs, fusing texture seams; without it a UV split keeps its own vertex.
-
-`sharp` preserves hard edges the way Blender's sharp-edge handling does: two
-vertices at the same position whose normals were authored split stay separate
-instead of averaging into one smooth normal. Everything else still welds.
-
-The optional `<degrees>` is a tolerance, not a smoothing angle - normals that
-differ by less than it merge anyway. Leave it off to keep every authored split,
-or give a small value (5-30) to fuse near-identical normals an exporter wrote
-with slightly different floats.
-
-```
-$weld                  // merge everything, all normals averaged
-$weld sharp            // merge, but never smooth an authored hard edge
-$weld seams sharp 30   // also fuse UV seams; normals within 30 deg merge
-```
-
-> [!WARNING]
-> Plain `$weld` averages normals, so intentional hard edges (mechanical parts,
-> creased armor) smooth out. Use `$weld sharp` when the mesh has hard edges worth
-> keeping, and plain `$weld` only to repair an exporter that split everything.
-
-### $inflate
-
-```
-$inflate <float>
-$inflate <float> material <name> [<name> ...]
-$inflate <float> mesh <name> [<name> ...]
-```
-
-Moves each vertex along its normal by the given distance in model units.
-Positive values expand an outward-facing mesh, negative values shrink it, and
-`0` (the default) leaves it unchanged. The value must be finite.
-
-This offsets the existing surface without duplicating vertices or faces or
-adding a second shell. It changes the surface along its normals rather than
-scaling the model around an origin. Morph targets receive the same normal-based
-offset, including those imported through `$vta` or `$vca`.
-
-With no scope the whole source inflates. `material` limits it to vertices using
-the named materials - the path and extension are ignored, so `body` matches
-`models/char/body.vmt`. `mesh` limits it to the named meshes inside the source
-file, the same names `$exceptionlist` uses.
-
-`$inflate` is repeatable and the lines run in script order, so a whole-source
-pass followed by a scoped one stacks on the vertices both select.
-
-```
-$rendermesh body "meshes/body.dmx" {
-    $inflate 0.5
-    $inflate -0.25 material "hood" "cape"
-    $inflate 1.0 mesh "shell"
-}
-```
-
-A scope that matches no vertex is a compile error, and a mesh name may appear in
-only one `$inflate mesh` line.
-
-> [!WARNING]
-> `mesh` needs named meshes, so it is DMX and FBX only - an SMD has none. Use
-> `material` there.
-
-Inflation runs after welding and morph loading, before `$flipnormals` and
-decimation. Writing `$flipnormals` first does not reverse the inflation direction.
-
-### $flipnormals
-
-```
-$flipnormals
-```
-
-Inverts the mesh's vertex normals and reverses triangle winding, turning its
-faces inside out. Morph normal deltas are inverted too. Vertex positions and
-the number of vertices and faces stay unchanged.
-
-```
-$rendermesh lining "meshes/lining.dmx" {
-    $flipnormals
-}
-```
 
 ### $scalebone
 
@@ -337,53 +206,137 @@ $rendermesh "body" "body.dmx"
 }
 ```
 
-### $toonoutline
+### $meshedit
 
 ```
-$toonoutline <stream> <thickness> [<min> <max>] [noweld] [permaterial]
-             [forceuseoutline] [materialname <name>] [cdmaterial <dir>]
-```
-
-Adds an inverse-hull outline: a copy of the mesh, pushed out along its normals,
-turned inside out and given its own material. The original mesh is unchanged.
-
-`<stream>` names a per-vertex float stream in a DMX 22 mesh, written exactly as
-it is in the file including its `$N` suffix (`toonoutline_weight$0`,
-`outline$1`), case-insensitive. Each vertex is pushed out by `<thickness>` ×
-its weight. Faces with a corner weight outside
-`<min>`-`<max>` (default `0.1`-`1.0`) get no outline.
-
-A DmeMesh without the stream counts as weight `0`. `forceuseoutline` makes it
-`1.0` instead; meshes with the stream keep their weights. A stream no mesh in the
-file has is an error unless `forceuseoutline` is given, which is also how SMD and
-FBX sources are outlined. If nothing ends up outlined, the compile fails.
-
-> [!TIP]
-> Export the weights with PulseSrcOps (a fork of Blender Source Tools), which
-> writes any `name$N` vertex group as a DMX vertex stream, or with any DMX
-> exporter that supports custom vertex data.
-
-| Option | Result |
-|---|---|
-| `noweld` | Don't weld the outline's seams. By default the outline is welded so hard edges and UV seams don't split the line. |
-| `permaterial` | One `<material>_toonoutline` per source material instead of a single outline material. `materialname` changes the suffix. |
-| `materialname <name>` | Sets the outline material name, default `toonoutline`. With `permaterial` it becomes the suffix: `materialname ink` gives `skin_ink`. |
-| `cdmaterial <dir>` | Folder under `materials/` for the outline materials. Works with every other option. |
-
-```
-$rendermesh body "meshes/body.dmx" {
-    $decimate 0.6
-    $toonoutline "toonoutline_weight$0" 0.4 0.2 1.0 permaterial cdmaterial "models/mychar/outline/"
+$meshedit {
+    <operation> [arguments]
+    ...
 }
 ```
 
-This outlines every face whose weights are all at least `0.2`, giving
-materials such as `models/mychar/outline/skin_toonoutline`.
+Runs an ordered list of operations against a vertex selection, the way you would
+in a modelling tool. One operation per line; the leading `$` is optional.
 
-`$toonoutline` always runs last in the block, after `$inflate`, `$scalebone`,
-`$flipnormals` and `$decimate`. A `decimatemodel` LOD reduces the outline too.
-Flexes move the outline with the face and re-aim its offset along the flexed
-normal, which needs normal deltas in the DMX.
+Every block starts with the **whole mesh selected**, and operations run top to
+bottom. A block is repeatable; each one starts fresh and they run in script
+order, after `$scalebone` and decimation, and before `$skinnedbonecull`.
+
+Put `$inflate`, `$flipnormals` and `$weld` inside `$meshedit`. The `.pulsemodel`
+mesh node does not currently expose a mesh edit stack or a `flipNormals` field.
+
+```
+$rendermesh body "meshes/body.dmx" {
+    $meshedit {
+        $selectnone
+        $selectdatastream "outline$0" 0.1
+        $duplicatemesh replaceselection
+        $inflate 0.4
+        $flipnormals
+        $replacematerial "models/mychar/outline"
+    }
+}
+```
+
+This builds an inverse-hull outline: the faces weighted into the `outline`
+stream are copied, the copy is pushed out, turned inside out and given its own
+material. The original faces are untouched.
+
+#### Selection
+
+| Operation | Selects |
+|---|---|
+| `$selectall` / `$selectnone` | Everything / nothing. |
+| `$invertselection` | Flips the selection. |
+| `$selectmaterial [mode] [contains] <name> [<name> ...]` | Vertices using the materials. Case-insensitive, path and extension ignored. `contains` matches any material whose name includes one of the words instead. |
+| `$selectmesh [mode] <name>` | Vertices of a named mesh in the file. |
+| `$selectmeshbystream [mode] <stream>` | Vertices of every mesh that carries the stream, whatever its values. |
+| `$selectdatastream [mode] <stream> [threshold]` | Vertices whose stream value is at least `threshold` (default `0.5`). |
+| `$selectweights [mode] <bone> [threshold] [selectchildren]` | Vertices weighted to the bone above `threshold` (default `0.001`). `selectchildren` also counts every descendant bone. |
+
+`mode` is `add` (the default), `subtract` or `intersect`, written straight after
+the operation name. Since the selection starts full, an `add` on its own changes
+nothing - begin with `$selectnone`, or use `intersect`.
+
+Streams are per-vertex float streams in a DMX mesh, written exactly as in the
+file including the `$N` suffix (`outline$0`), case-insensitive. A
+`$selectdatastream` whose stream no kept mesh has prints a warning and is
+skipped. `$selectmesh`, `$selectmeshbystream` and `$selectdatastream` are DMX
+only; on an SMD or FBX source they are an error.
+
+#### Geometry
+
+| Operation | Effect |
+|---|---|
+| `$deleteselection faces` | Deletes every face whose three corners are selected. |
+| `$deleteselection vertices` | Deletes the selected vertices and every face touching one. |
+| `$duplicatemesh [replaceselection]` | Copies the selected faces. `replaceselection` makes the copy the new selection. |
+| `$replacematerial <material>` | Assigns the material to the selected faces. |
+| `$flipnormals` | Inverts normals and winding of the selected faces. |
+| `$weld [distance] [sharpedges]` | Merges selected vertices within `distance` (default `0.0001`). |
+| `$inflate <amount> [hull\|normals] [thicknessclamp <factor>]` | Pushes the selected vertices out by `amount` model units. |
+
+To inflate the whole mesh along its vertex normals, then shrink only the hood
+and cape, use separate selections. Normal flipping follows the selection too:
+
+```
+$rendermesh body "meshes/body.dmx" {
+    $meshedit {
+        $inflate 0.5 normals
+        $selectnone
+        $selectmaterial "hood" "cape"
+        $inflate -0.25 normals
+        $selectall
+        $flipnormals
+    }
+}
+```
+
+Use `$selectmesh` for named DMX meshes instead of `$selectmaterial`. An unmatched
+selection makes these geometry operations no-ops. Material selection works with
+DMX, SMD and FBX sources.
+
+Face operations act on faces whose three corners are selected. A vertex shared
+with an unselected face is split off first, so faces outside the selection keep
+their shape and material.
+
+`$weld` merges across UV seams but only between vertices with the same material
+and identical bone weights; each cluster lands on its centroid. Normals are
+averaged unless `sharpedges` is given, which keeps authored normal splits.
+
+`$inflate` defaults to `hull`, which pushes along a normal rebuilt from the face
+geometry - Blender Solidify's high quality normals - so authored normals cannot
+bend the shell. `normals` pushes along the vertex normals instead.
+`thicknessclamp` works like Solidify's Clamp: a vertex whose shortest edge is
+under `amount` × `factor` is pushed proportionally less. Morph targets follow.
+
+#### Weights
+
+| Operation | Effect |
+|---|---|
+| `$setweight <bone> [weight]` | Sets the bone's weight on the selected vertices (default `1.0`) and scales the other influences to fill the rest. `1.0` makes the bone the only influence. |
+| `$shiftweights <bone> <x> <y> <z> <pitch> <yaw> <roll> [residualbone] [worldaxes]` | Ramps weight off the bone along a direction. Ignores the selection. |
+
+`$shiftweights` measures each vertex along the offset `<x y z>`, rotated by
+`<pitch yaw roll>`, starting from the bone's bind-pose origin. The offset is in
+the bone's own axes, or model axes with `worldaxes`. At the origin and behind it
+the vertex hands **all** of its weight on the bone to `residualbone`; at the far
+end of the offset and beyond it keeps it all; in between it blends linearly.
+Without `residualbone`, the shifted weight is spread over the vertex's other
+influences. Only vertices weighted to the bone are touched.
+
+```
+$meshedit {
+    $shiftweights "ValveBiped.Bip01_L_Forearm" 6 0 0 0 0 0 "ValveBiped.Bip01_L_UpperArm"
+}
+```
+
+This ramps the forearm's weight in over the first 6 units past the elbow, handing
+the rest to the upper arm.
+
+Weights must be between `0` and `1`, and an unknown bone is an error. A vertex
+that cannot take the edit - no other influence to absorb the weight, or already
+at the influence limit - is left unchanged and counted in a warning.
 
 ### $nomorph
 

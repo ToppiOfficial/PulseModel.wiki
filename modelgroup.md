@@ -84,7 +84,11 @@ formats, in one choice:
 
 ```text
 $rendermesh helmet "meshes/helmet.fbx" {
-    $removemeshword "proxy"
+    $meshedit {
+        $selectnone
+        $selectmaterial contains "proxy"
+        $deleteselection faces
+    }
 }
 $modelgroup headwear {
     blank
@@ -95,8 +99,7 @@ $modelgroup headwear {
 ### Caveats
 
 - **No per-mesh editing or filtering block.** Direct files cannot use
-  `$exceptionlist`, `$removemeshword`, `$skinnedbonecull`, `$weld`, `$decimate`,
-  `$nomorph` / `$nofacial`, `$vta`, or `$vca` options. Declare a `$rendermesh`
+  `$exceptionlist`, `$skinnedbonecull`, `$meshedit`, `$decimate`, `$nomorph` / `$nofacial`, `$vta`, or `$vca` options. Declare a `$rendermesh`
   when you need these. Model-wide commands and LOD options still apply normally.
 - **The source loads as a private render mesh.** Geometry, bones and available
   morph shapes are read, just as with an unedited `$rendermesh`. Each direct

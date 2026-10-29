@@ -15,7 +15,7 @@ not necessarily supported.
 
 | Page | Commands |
 |---|---|
-| [Render meshes](rendermesh) | `$rendermesh` and its mesh edit options |
+| [Render meshes](rendermesh) | `$rendermesh`, its load options and `$meshedit` |
 | [Model groups](modelgroup) | `$modelgroup` - bodyparts, bodygroups and direct source files |
 | [Mesh sort order](meshsortorder) | `$meshsortorder` |
 | [Texture groups](texturegroup) | `$texturegroup` - skins |
@@ -28,7 +28,7 @@ not necessarily supported.
 |---|---|
 | [$driverbone](driverbone) | Procedural bones driven by another bone |
 | [$driveraimat](driveraimat) | Bones that point at a target |
-| [$transformbone](transformbone) | Bind-pose edits, and `ignoretransformbone` |
+| [$realignbone](realignbone) | Per-bone bind-pose realignment, `$norealign` |
 | [$attachment](attachment) | `$attachment`, `$declareattachment` |
 
 ## Face
@@ -81,6 +81,12 @@ not necessarily supported.
 | Page | |
 |---|---|
 | [vmd2valvebiped](vmd2valvebiped) | MMD motion (`.vmd`) onto a ValveBiped skeleton, as DMX or a compiled `.mdl` |
+
+## Obsolete
+
+| Page | |
+|---|---|
+| [$transformbone](transformbone) | Replaced by `$realignbone` and `$meshedit` `$shiftweights` |
 
 ---
 

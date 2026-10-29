@@ -19,7 +19,7 @@
 **Skeleton**
 - [$driverbone](driverbone)
 - [$driveraimat](driveraimat)
-- [$transformbone](transformbone)
+- [$realignbone](realignbone)
 - [$culljigglebones](culljigglebones)
 - [$attachment](attachment)
 
@@ -46,3 +46,6 @@
 
 **Subtools**
 - [vmd2valvebiped](vmd2valvebiped)
+
+**Obsolete**
+- [$transformbone](transformbone)
