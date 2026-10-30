@@ -37,7 +37,7 @@ $lod 15 {
 $lod 40 {
     decimateallmodel 0.25
     use_skeletalaware_decimation
-    removemeshword "detail"
+    removemeshsubstring "detail"
     replacematerialword "cloth2" "cloth2_general"
     collapsejigglebones
     collapseproceduralbones
@@ -143,16 +143,16 @@ removemesh <material>
 Removes every mesh using `<material>` from this LOD. Matching is on the material
 base name - path and extension are ignored - and is case-insensitive.
 
-### removemeshword
+### removemeshsubstring
 
 ```
-removemeshword <word>
+removemeshsubstring <substring>
 ```
 
-Removes every mesh whose material base name contains `<word>` anywhere.
-Case-insensitive substring match.
+Removes every mesh whose material base name contains `<substring>` anywhere.
+Matching is case-insensitive.
 
-Geometry that a `removemesh` / `removemeshword` will drop is skipped by the
+Geometry that a `removemesh` / `removemeshsubstring` will drop is skipped by the
 decimator, so nothing is spent simplifying meshes this LOD is about to discard.
 
 ### replacematerial
@@ -188,7 +188,7 @@ itself. Explicit `replacematerial` entries take precedence; otherwise the first
 matching word rule wins. Rules do not chain through replacement names.
 
 This replaces materials only; UVs and mesh batches remain unchanged. Use
-`removemeshword` to delete matching geometry instead.
+`removemeshsubstring` to delete matching geometry instead.
 
 ## Bone options
 
