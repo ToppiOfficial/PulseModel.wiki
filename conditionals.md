@@ -127,7 +127,7 @@ $ifndef surfaceprop {
 }
 
 $ifdef debug_hitboxes {
-    $include "shared/debug_hitboxes.pulseqc"
+    $include "shared/debug_hitboxes.qc"
 }
 ```
 

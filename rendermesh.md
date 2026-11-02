@@ -62,7 +62,7 @@ $rendermesh <name> "<file>" {
     $decimate <factor>
     $decimatemesh <factor> <mesh> [<mesh> ...]
     $use_skeletalaware_decimation
-    $meshedit { <operation> ... }
+    $meshedit [ignoreselectwarn] { <operation> ... }
     $nomorph
     $vta "<file>" { flex "<name>" frame <index> [position <f>] [decay <f>] ... }
     $vca "<file>" [<controller name>]
@@ -209,7 +209,7 @@ $rendermesh "body" "body.dmx"
 ### $meshedit
 
 ```
-$meshedit {
+$meshedit [ignoreselectwarn] {
     <operation> [arguments]
     ...
 }
@@ -222,8 +222,12 @@ Every block starts with the **whole mesh selected**, and operations run top to
 bottom. A block is repeatable; each one starts fresh and they run in script
 order, after `$scalebone` and decimation, and before `$skinnedbonecull`.
 
-Put `$inflate`, `$flipnormals` and `$weld` inside `$meshedit`. The `.pulsemodel`
-mesh node does not currently expose a mesh edit stack or a `flipNormals` field.
+Put `$inflate`, `$flipnormals` and `$weld` inside `$meshedit`. The former
+`$rendermesh` options `$removemesh`, `$removemeshword`, `$cullvertex` and
+`$toonoutline` are no longer accepted. Use selection and geometry operations below.
+
+`ignoreselectwarn` suppresses unmatched-selection warnings for this block only.
+Other warnings and validation errors still apply.
 
 ```
 $rendermesh body "meshes/body.dmx" {
@@ -260,9 +264,9 @@ nothing - begin with `$selectnone`, or use `intersect`.
 
 Streams are per-vertex float streams in a DMX mesh, written exactly as in the
 file including the `$N` suffix (`outline$0`), case-insensitive. A
-`$selectdatastream` whose stream no kept mesh has prints a warning and is
-skipped. `$selectmesh`, `$selectmeshbystream` and `$selectdatastream` are DMX
-only; on an SMD or FBX source they are an error.
+selection matching no vertices prints a warning unless `ignoreselectwarn` is
+set. `$selectmesh`, `$selectmeshbystream` and `$selectdatastream` are DMX only;
+on an SMD or FBX source they are an error.
 
 #### Geometry
 

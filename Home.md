@@ -1,15 +1,14 @@
 # PulseModel
 
-**PulseModel** is a Source-engine model compiler. It takes a `.pulseqc` compile
-script plus DMX, SMD or FBX sources and writes `.mdl`, `.vvd`, `.vtx` and `.phy`.
+**PulseModel** is a Source engine model toolkit targeting MDL v49, with QC
+compilation and model decompilation for Windows and Linux.
 
-The compile script is **not stock QC**, but it accepts the standard studiomdl
-command surface and adds its own commands on top - often a single unified command
-folding several legacy ones. An unrecognised `$command` is a hard error.
+> **Beta.** New commands may be experimental and can change or be removed between
+> versions as concepts are tested. Expect rough edges and script compatibility changes.
 
-These pages describe the PulseModel additions. For commands shared with stock
-studiomdl, use the corresponding Source documentation. An unlisted command is
-not necessarily supported.
+These pages cover PulseModel additions. For shared commands, use the Source
+documentation. Unknown commands are compile errors; an unlisted command is not
+necessarily supported.
 
 ## Geometry
 
@@ -68,6 +67,7 @@ not necessarily supported.
 |---|---|
 | [Conditionals](conditionals) | `$if`, `$elif`, `$ifdef`, `$ifndef`, `$switch`, `$break`, `$assert` |
 | [$include](include) | Prefabs, `localdir`, `optional` |
+| [QCZip packages](qczip) | Bundle a QC and its sources for compilation |
 | [Search directories](search-dirs) | `$addsearchdir`, `$addincludesearchdir` |
 
 ## Compiler
@@ -75,6 +75,7 @@ not necessarily supported.
 | Page | |
 |---|---|
 | [Behavior](behavior) | Things the compiler does for every model |
+| [Development](development) | Versioned integration API |
 
 ## Subtools
 

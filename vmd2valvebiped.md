@@ -27,9 +27,14 @@ vmd2valvebiped -vmd <file> [-vmd <file>...] -mdl <file> [options]
 | `-compile <name>` | Also build an animation-only model. `<name>` is its `$modelname`. |
 | `-srcdir <dir>` | Where `-compile` writes its clips and `.qc`. Default: `<name>_src` beside the first `.vmd`. |
 | `-game <dir>` | Mod directory the compiled model installs into, under `<dir>/models`. Default: the first `.vmd`'s folder. |
-| `-sound` | With `-compile`: play each clip's audio when its sequence starts, converted to a 44.1 kHz 16-bit `.wav`. |
 | `-start <frame>` | First MMD frame. Default `0`. |
 | `-end <frame>` | Last MMD frame. Default: the motion's last key. |
+| `-walkframe <n>` | Extract root travel as sequence movement (`LX LY`), every `<n>` frames; `0` places walkframes automatically. |
+| `-walktolerance <units>` | Tolerance for automatic walkframe placement. Default `4`. |
+| `-faceset <name>` | Built-in face map: `auto` (default), `facs`, `visemes`, `direct`, or `direct-scaled`. |
+| `-facemap <file>` | Custom MMD morph-to-flex map, replacing the built-in map. |
+| `-eyerange <deg>` | Eye angle mapped to full gaze deflection. Default `30`. |
+| `-camerafov <bone\|dmx>` | Store camera FOV on a child bone or in a separate camera DMX. |
 | `-uncompressanim` | Keep every frame past the 5000-frame limit. |
 | `-dmxencoding <enc>` | `binary` (default) or `keyvalues2`. |
 | `-dmxmodel <n>` | DMX `format model` version: `15` (default), `1`, `18`, or `22`. |
@@ -82,8 +87,11 @@ unrotated, and relies on its animations to stand it (such as L4D2's common
 infected) - is stood up first, in the frame those animations use, with its ankles
 just off the floor. Upright rigs are used as they are.
 
-Not carried over: morph keys, IK on/off keys (the legs are always IK), toe IK
-(`つま先ＩＫ`), and arm IK.
+VMD leg and toe IK switches are respected. With leg IK disabled, authored FK
+poses are used; toe IK contributes to foot orientation. Baked motions with keyed
+leg IK positions retain those foot positions.
+
+Morph keys map to the target's flex controllers. Arm IK is not imported.
 
 ## MMD rest pose
 
@@ -123,33 +131,16 @@ sequence name.
 Without `-compile`, each `.dmx` is written beside its `.vmd` and the matching
 `$sequence` line is printed.
 
-## -sound
+## Face and camera output
 
-For each `.vmd`, an audio file with the same name beside it - `dance.vmd` takes
-`dance.wav`, or `dance.mp3` when there is no `.wav` - is converted to a 16-bit PCM
-`.wav` at `<game>/sound/mmd/<sequence>.wav` and played from frame 0 of the sequence:
+Morph keys from `<motion>_face.vmd`, when present, override matching morphs in
+the motion. Flex channels require DMX model 22: use `-dmxmodel 22`, or `-compile`
+to also write model 22 clips under `<game>/datamodel/flex_anims/`.
 
-```
-$sequence "dance" "dance.dmx" fps 30 {
-    event AE_CL_PLAYSOUND 0 "mmd/dance.wav"
-}
-```
+Camera keys come from `<motion>_camera.vmd`, falling back to the motion itself.
+They produce a `<clip>_camera.smd` with root bone `mmd_camera`; `-camerafov bone`
+adds `mmd_camera_fov`, while `-camerafov dmx` writes a separate camera DMX.
 
-The file plays directly, with no soundscript. A clip with no matching audio gets no
-event. Ship the `sound/mmd/` files with the model.
+Audio conversion (`-sound`) is no longer supported.
 
-The event is client-side and only the local player hears it. It fires each time the
-sequence starts, including on a loop, and nothing stops the sound when the sequence
-is interrupted.
-
-The output is always what the engine plays: 16-bit PCM, 44100 Hz (11025 and 22050
-are kept as they are), mono or stereo. Other sample rates - 48 kHz is the usual one -
-are resampled; more than two channels keep the first two. An `.mp3` comes out as a
-`.wav`, so expect it several times larger.
-
-> [!NOTE]
-> `-start` trims the motion but not the audio, so a clip started past frame 0 plays
-> out of sync.
-
-The sound path must fit the engine's 64-character event limit; a longer `.vmd`
-name is a hard error.
+For programmatic motion and camera conversion, see the [integration API](development).

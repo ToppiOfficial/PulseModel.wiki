@@ -17,9 +17,9 @@ the compiled model.
 
 ## The compiler is always verbose
 
-Every compile prints what it loads, what it registers and every warning it finds.
-There is no quiet, silent or log-level switch, and there is no way to suppress an
-individual warning.
+Every compile prints its load progress and warnings. There is no global quiet or
+log-level switch. `$meshedit ignoreselectwarn { ... }` suppresses unmatched-selection
+warnings in that block only; see [mesh editing](rendermesh#meshedit).
 
 Anything unrecognised on the command line is reported and ignored rather than
 rejected, so switches from studiomdl front ends (`-nop4`, `-verbose` and the
@@ -29,8 +29,7 @@ Warnings are printed and the compile continues. A model that built
 "successfully" can still have dropped an attachment slot, ignored a hitbox
 import or skipped a flex rule. Read the output.
 
-## .qc is accepted
+## Input formats
 
-The compile script is `.pulseqc`. But traditional `.qc` is accepted as the same
-thing.
+Use `.qc` for scripts or [`.qczip`](qczip) for packaged scripts and source files.
 

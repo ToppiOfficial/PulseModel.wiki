@@ -52,6 +52,7 @@ to decide damage. The usual Source values are:
 | `5` | right arm |
 | `6` | left leg |
 | `7` | right leg |
+| `8` | neck (CS:GO) |
 
 ## Example
 
