@@ -12,7 +12,7 @@ work unchanged; these are the unified PulseModel form of the same setup.
 | `$transformmodel` | `$origin`, `$scale`, `$upaxis` |
 | `$renderpass` | `$opaque`, `$mostlyopaque` |
 | `$vtxformat` | none - it is new |
-| `$nodx80` | none - it is new |
+| `$dx80` | none - it is new |
 
 ---
 
@@ -118,20 +118,20 @@ how one script builds both layouts.
 
 ---
 
-## $nodx80
+## $dx80
 
 ```
-$nodx80
+$dx80
 ```
 
-Skip the DirectX 8 `.dx80.vtx` output. At the default layout (`$vtxformat 0`) a
-`.dx80.vtx` is written next to the `.dx90.vtx` for DirectX 8 hardware: it packs
-fewer bones per strip (16 vs 53) and skins flexed geometry in software. `$nodx80`
-turns that off and writes only the `.dx90.vtx`.
+Also write the DirectX 8 `.dx80.vtx` output. By default only the `.dx90.vtx` is
+written. With `$dx80` at the default layout (`$vtxformat 0`), a `.dx80.vtx` is
+written next to it for DirectX 8 hardware: it packs fewer bones per strip (16 vs
+53) and skins flexed geometry in software.
 
 Being format `0` does not mean the target uses DirectX 8: the Left 4 Dead engine
-dropped it even though L4D2 is format `0`. A stray `.dx80.vtx` there is harmless -
-the engine ignores it - so `$nodx80` just trims the wasted disk space. Format `1`
-(Alien Swarm and later) never writes a `.dx80.vtx` at all.
+dropped it even though L4D2 is format `0`, so only add `$dx80` for a game that
+still runs a DirectX 8 path. Format `1` (Alien Swarm and later) never writes a
+`.dx80.vtx`, even with `$dx80`.
 
-The `-nodx80` command-line switch forces the same thing, overriding the script.
+The `-dx80` command-line switch forces the same thing, overriding the script.

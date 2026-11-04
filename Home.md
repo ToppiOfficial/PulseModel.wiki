@@ -55,7 +55,7 @@ necessarily supported.
 
 | Page | Commands |
 |---|---|
-| [Model setup](model-setup) | `$modelarchetype`, `$transformmodel`, `$renderpass`, `$vtxformat`, `$nodx80` |
+| [Model setup](model-setup) | `$modelarchetype`, `$transformmodel`, `$renderpass`, `$vtxformat`, `$dx80` |
 | [Cull methods](cull-methods) | `$bonecullmethod`, `$flexcullmethod`, `$animationcullmethod` |
 | [$modelbudget](modelbudget) | Bone and material ceilings |
 | [$forcewritevertexdata](forcewritevertexdata) | `.vvd`/`.vtx` for a model with no geometry |
