@@ -1,24 +1,16 @@
 # $modelgroup
 
-`$modelgroup` declares one body part of the model and the meshes it can draw,
-folding stock QC's `$body`, `$model` and `$bodygroup` into a single command.
-Those legacy studiomdl commands are still accepted, each with its own syntax;
-`$modelgroup` is PulseModel's unified form. Each mesh reference can be a declared
-[`$rendermesh`](rendermesh) name or an explicit source filename.
+`$modelgroup` declares one body part and the meshes it can draw, replacing stock
+`$body`, `$model` and `$bodygroup` (still accepted). Each mesh reference is a
+[`$rendermesh`](rendermesh) name or a source filename.
 
-A group written inline is a fixed part that is always drawn. A group written as
-a block is a switchable bodygroup, selectable in-game with `SetBodygroup` or from
-the bodygroup dropdown in SFM and HLMV.
+An inline group is a fixed part that is always drawn. A block group is a
+switchable bodygroup.
 
-## Body limits and transparency
-
-You do not need to split a model across multiple single-choice `$modelgroup`
-declarations to work around StudioMDL's 65K vertex limit per body. `mdlcompiler` handles the necessary
-splitting automatically.
-
-For transparency draw order, use [`$meshsortorder`](meshsortorder) to order meshes
-by material instead of splitting the model into separate body parts. This order
-is fixed and does not change with the viewing angle.
+There is no need to split a model into several body parts to stay under the 65K
+vertex limit per body - oversized meshes are split automatically. For
+translucency draw order use [`$meshsortorder`](meshsortorder), not separate body
+parts.
 
 ## Syntax
 
@@ -32,13 +24,8 @@ $modelgroup <name> {
 }
 ```
 
-Each `studio` line is one selectable choice, in the order written; `blank` is a
-choice that draws nothing. Listing several render meshes on one line draws them
-as a single model, so meshes can be mixed and matched without exporting a
-combined file per combination.
-
-`blank` needs the `{ }` form - a single-choice inline part with nothing to draw
-is meaningless and is rejected.
+Each `studio` line is one choice, in order; `blank` draws nothing and needs the
+`{ }` form. Several meshes on one line are drawn as one model.
 
 ## Example
 
@@ -59,69 +46,42 @@ $modelgroup headwear {
 }
 ```
 
-This draws the body and head as one permanent model, and adds a `headwear`
-bodygroup with four choices: nothing, a cap, a helmet, and the helmet with its
-visor drawn as one model.
-
 ## Direct source files
 
-Direct filenames must include `.smd`, `.dmx`, or `.fbx` (case-insensitive).
-A plain name is a `$rendermesh` reference; the compiler does not guess a file
-extension here. Files use the normal [source search directories](search-dirs).
+A direct filename must include `.smd`, `.dmx` or `.fbx` (case-insensitive); a
+plain name is always a `$rendermesh` reference. Files use the normal
+[search directories](search-dirs). Named meshes and files of any supported
+format can be mixed on one line.
 
-```text
+```
 $modelgroup "body" "meshes/body.dmx"
 
 $modelgroup headwear {
     blank
     studio "meshes/cap.smd" name "cap"
-    studio "meshes/helmet.fbx" name "helmet"
-}
-```
-
-You can mix named render meshes and direct files, including different supported
-formats, in one choice:
-
-```text
-$rendermesh helmet "meshes/helmet.fbx" {
-    $meshedit {
-        $selectnone
-        $selectmaterial contains "proxy"
-        $deleteselection faces
-    }
-}
-$modelgroup headwear {
-    blank
     studio helmet "meshes/visor.dmx" name "helmet_full"
 }
 ```
 
-### Caveats
-
-- **No per-mesh editing or filtering block.** Direct files cannot use
-  `$exceptionlist`, `$skinnedbonecull`, `$meshedit`, `$decimate`, `$nomorph` / `$nofacial`, `$vta`, or `$vca` options. Declare a `$rendermesh`
-  when you need these. Model-wide commands and LOD options still apply normally.
-- **The source loads as a private render mesh.** Geometry, bones and available
-  morph shapes are read, just as with an unedited `$rendermesh`. Each direct
-  reference gets its own source, separate from named render meshes, animation
-  loads and other direct references. It neither edits the file on disk nor
-  inherits edits from another declaration using that file.
-- **No named alias is created.** Commands that require a `$rendermesh` name,
-  such as `$physicsshape fromrendermesh`, still need a declared `$rendermesh`.
-  If a token already matches a declared alias, that alias takes precedence.
-- **Morph shapes are not a flex rig.** Use `$datamodelflexes` for the DMX flex
-  rig and `$datamodeljoints` for DMX bone markup as usual. An SMD needing external
-  VTA/VCA morphs must use `$rendermesh` to attach them.
-- **Merging rules still apply.** Files listed together form one choice;
-  different formats do not remove the shared-skeleton requirement below.
+- **No editing block.** `$exceptionlist`, `$skinnedbonecull`, `$meshedit`,
+  `$decimate`, `$nomorph`, `$vta` and `$vca` need a `$rendermesh`. Model-wide
+  commands and LOD options still apply.
+- **Private source.** Each direct reference loads its own copy, like an unedited
+  `$rendermesh`, and never shares edits with another declaration of that file.
+- **No alias.** Commands that take a `$rendermesh` name, such as
+  `$physicsshape fromrendermesh`, still need one. A token matching a declared
+  alias is read as the alias.
+- **Morphs only.** The flex rig still comes from `$datamodelflexes`; an SMD that
+  needs VTA/VCA morphs must use `$rendermesh`.
 
 ## Choice names
 
-The name shown in SFM for each choice comes from, in order:
+A choice's display name comes from, in order:
 
-1. `name <display>`, written anywhere on the line.
-2. A leading word on a `studio` line that is neither a `$rendermesh` name nor a supported source filename.
-3. Otherwise the mesh references (aliases or filenames) joined with `_`.
+1. `name <display>`, anywhere on the line.
+2. A leading word on a `studio` line that is neither a `$rendermesh` name nor a
+   source filename.
+3. Otherwise the mesh references joined with `_`.
 
 ```
 studio helmet_visor helmet      -> "helmet_visor"  (leading word)
@@ -129,47 +89,43 @@ studio helmet visor name "full" -> "full"
 studio helmet visor             -> "helmet_visor"  (joined)
 ```
 
-Automatically generated names are lowercased, and any character that is not a letter, digit, `_` or `-`
-becomes `_`. An inline group's single choice defaults to the group name.
-Explicit display names are kept as written. Use `name <display>` to avoid a
-generated name containing a source path and extension.
+Generated names are lowercased, with any character other than a letter, digit,
+`_` or `-` turned into `_`. An inline group's choice defaults to the group name.
+Explicit names are kept as written.
 
 > [!IMPORTANT]
-> A display name that matches a `$rendermesh` name or looks like a supported filename must use
-> `name <display>`, otherwise it is read as another mesh to draw.
+> A display name that matches a `$rendermesh` name or looks like a filename must
+> use `name <display>`, or it is read as another mesh.
 
 > [!WARNING]
-> A choice name longer than 63 characters is truncated in the compiled model.
-> The compiler warns and gives the line; shorten it with `name <display>`.
+> A choice name longer than 63 characters is truncated. The compiler warns with
+> the line.
 
 ## Ordering
 
-The order of the `$modelgroup` commands is the body part index that
-`SetBodygroup`'s first argument takes, and the order of `studio` lines inside a
-group is the choice index. Reordering the script reorders both.
+`$modelgroup` order is the body part index (`SetBodygroup`'s first argument);
+`studio` line order is the choice index.
 
 > [!CAUTION]
-> [`$meshsortorder`](meshsortorder) re-sorts body parts to control draw order. When it does, the
-> compiler prints the old -> new index mapping - any code calling `SetBodygroup`
-> with hardcoded indices has to be updated to match.
+> [`$meshsortorder`](meshsortorder) can re-sort body parts. The compiler then
+> prints the old -> new index mapping; hardcoded `SetBodygroup` indices must be
+> updated.
 
 ## Merging meshes on one line
 
-`studio a b c` combines those render meshes into one selectable model. Morphs
-with the same name affect all merged parts together.
+Morphs with the same name across merged meshes move together.
 
 > [!WARNING]
-> Only merge meshes rigged to the same skeleton. If two parts were exported
-> against different bind transforms for the same bone name, the first one wins
-> and the other deforms incorrectly.
+> Only merge meshes rigged to the same skeleton. If two parts have different
+> bind transforms for the same bone name, the first wins and the other deforms
+> incorrectly.
 
 ## Errors
 
-These fail the compile rather than being silently accepted:
-
 - Two `$modelgroup` blocks sharing a name.
-- A mesh reference that is neither a declared `$rendermesh` nor an explicit `.smd`, `.dmx`, or `.fbx` filename.
+- A reference that is neither a declared `$rendermesh` nor a `.smd`, `.dmx` or
+  `.fbx` filename.
 - A direct file that cannot be found or loaded.
-- The same render-mesh alias or identical direct filename listed twice on one `studio` line.
-- A `studio` line with no valid mesh reference on it.
+- The same alias or filename twice on one `studio` line.
+- A `studio` line with no mesh reference.
 - Naming one choice twice.

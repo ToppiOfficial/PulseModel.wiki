@@ -1,8 +1,7 @@
 # $collapsematerial
 
-`$collapsematerial` merges one material into another. Faces that use the first
-material are built with the second instead, so the model ends up with a single
-material and a single mesh where it had two.
+`$collapsematerial` builds every face of one material with another, leaving one
+material and one mesh where there were two.
 
 ## Syntax
 
@@ -10,12 +9,9 @@ material and a single mesh where it had two.
 $collapsematerial <material> <material to collapse to>
 ```
 
-It has to come before the `$body`, `$model` or `$rendermesh` that loads the
-material being collapsed. Giving it after that is a compile error.
-
-Material names ignore file extension and match case-insensitively, either by
-the bare name or the full path. The target does not need to be used by the
-model already.
+Must come before the `$body`, `$model` or `$rendermesh` that loads the material;
+after it is a compile error. Names ignore extension and match case-insensitively
+by bare name or full path. The target need not already be used.
 
 ## Example
 
@@ -26,16 +22,11 @@ $collapsematerial "eyelashes" "skin_main"
 $body "body" "body.dmx"
 ```
 
-Every face authored with `skin_detail` or `eyelashes` draws with `skin_main`.
-The model has one skin material and one mesh for it.
-
 ## Notes
 
-Collapses apply in script order, so `a` -> `b` followed by `b` -> `c` sends `a`
-to `c`.
+Collapses apply in script order, so `a` -> `b` then `b` -> `c` sends `a` to `c`.
+A collapsed material no longer exists, so `$texturegroup` and `$lod` replacements
+must name the target.
 
-A collapsed material no longer exists in the model, so a `$texturegroup` or
-`$lod` replacement has to name the target material instead.
-
-`$renamematerial` is different. It renames a material slot after loading, and two
-slots that end up with the same name stay two separate materials and meshes.
+`$renamematerial` differs: two slots renamed to the same name stay two materials
+and two meshes.

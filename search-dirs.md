@@ -1,15 +1,8 @@
 # $addsearchdir and $addincludesearchdir
 
-`$addsearchdir` and `$addincludesearchdir` register fallback directories to look in when a file is not
-where the script says it is.
-
-They cover two separate things and keep two separate lists: `$addsearchdir` is
-for **source files** - meshes, animations, pose files, `.vrd`, `.vta` -
-and `$addincludesearchdir` is for the scripts [`$include`](include) pulls in.
-
-Stock QC's `$pushd` and `$popd` are also accepted. Prefer `$addsearchdir` /
-`$addincludesearchdir` to find shared assets without changing the paths elsewhere
-in the script.
+Fallback directories, kept as two lists: `$addsearchdir` for **source files**
+(meshes, animations, pose files, `.vrd`, `.vta`) and `$addincludesearchdir` for
+[`$include`](include) scripts. Stock `$pushd` / `$popd` are also accepted.
 
 ## Syntax
 
@@ -18,7 +11,7 @@ $addsearchdir <dir>
 $addincludesearchdir <dir>
 ```
 
-Both are repeatable, and both are searched in the order they were registered.
+Repeatable; searched in registration order.
 
 ```
 $addsearchdir "../shared/meshes"
@@ -27,24 +20,16 @@ $addincludesearchdir "../shared/qci"
 
 ## Source file lookup
 
-A source filename is looked for:
-
 1. Relative to the **root script's** directory.
-2. Each `$addsearchdir` directory, in registration order.
-3. Each `-filesearchdir` directory given on the command line.
+2. Each `$addsearchdir`, in registration order.
+3. Each `-filesearchdir`.
 
-An absolute path is used as-is and nothing else is tried. When a file is found
-nowhere, the error lists every location that was checked.
-
-## Include lookup
-
-Covered on the [`$include`](include) page - the order differs, because an include
-path is resolved against the file it is written in before anything else.
+An absolute path is used as-is. A file found nowhere lists every location
+checked. Include lookup order is on the [`$include`](include) page.
 
 ## Relative directories
 
-A relative directory is resolved when the command is read, so the entry means one
-fixed place afterwards. Which base it resolves against differs:
+Resolved when the command is read.
 
 | Command | A relative dir is relative to |
 |---|---|
@@ -52,15 +37,8 @@ fixed place afterwards. Which base it resolves against differs:
 | `$addincludesearchdir` | The file the command is written in. |
 
 > [!IMPORTANT]
-> That difference matters in an included prefab. An `$addincludesearchdir` there
-> is relative to the prefab, while an `$addsearchdir` in the same file is still
-> relative to the root script - matching where each kind of path is looked up
-> from.
+> Only directories registered **above** a reference serve it. A search dir
+> written after the `$rendermesh` or `$include` that needs it does nothing.
 
-> [!IMPORTANT]
-> Only directories registered **above** a reference can serve it. Both lists are
-> built as the script is read, so a search dir written after the `$rendermesh` or
-> `$include` that needs it does nothing.
-
-The command-line forms `-filesearchdir` and `-includesearchdir` are searched
-after everything the script registered, so a script's own directories always win.
+Command-line `-filesearchdir` and `-includesearchdir` are searched after
+everything the script registered.

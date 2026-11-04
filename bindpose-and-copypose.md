@@ -1,16 +1,8 @@
 # $bindposesequence, $bindposeanimation and copypose
 
-These commands create animation from existing poses without a separate
-animation source file.
-
-`$bindposeanimation` and `$bindposesequence` make a clip out of the model's
-**compiled bind pose**, including changes from [`$setbindpose`](rest-pose). `copypose` is an
-option on `$animation` and `$sequence` that holds one frame of another clip
-across a range of frames in this one.
-
-- [`$bindposeanimation`](#bindposeanimation) - a clip that is just the bind pose
-- [`$bindposesequence`](#bindposesequence) - the same, as a playable sequence
-- [`copypose`](#copypose) - hold a frame from elsewhere over part of a clip
+`$bindposeanimation` and `$bindposesequence` make a clip from the **compiled bind
+pose**, including [`$setbindpose`](rest-pose) and `$definebone` changes.
+`copypose` holds one frame of another clip across a range of this one.
 
 ---
 
@@ -20,21 +12,13 @@ across a range of frames in this one.
 $bindposeanimation <name> [options]
 ```
 
-The same command as `$animation`, minus the file. The clip is the model's bind
-pose, including changes from `$setbindpose` and anything `$definebone` added.
-
-It is one frame long unless `numframes` asks for more, and takes every option
-`$animation` takes, so the pose can be adjusted, rotated or scaled like any other
-clip.
+`$animation` without the file. One frame long unless `numframes` asks for more,
+and takes every `$animation` option.
 
 ```
 $bindposeanimation a_reference
 $bindposeanimation a_idle_hold numframes 30
 ```
-
-This is the clean way to get a reference or T-pose clip without shipping a
-one-frame `.smd` beside the model, and it is what other clips point at when they
-need "the rig at rest".
 
 ---
 
@@ -44,9 +28,8 @@ need "the rig at rest".
 $bindposesequence <name> [options]
 ```
 
-A `$sequence` whose single animation is the bind pose. It takes the same options
-as `$sequence` - activity, events, fade times, and the animation options that
-would normally land on the first blend.
+A `$sequence` whose single animation is the bind pose. Takes every `$sequence`
+option. A non-option word in the body is an error, not a filename.
 
 ```
 $bindposesequence "ragdoll" {
@@ -55,12 +38,6 @@ $bindposesequence "ragdoll" {
     fadeout 0.2
 }
 ```
-
-Because it needs no animation source, it is the usual way to give a model the
-one-frame reference sequence engines expect a model to have.
-
-A non-option word in the body is an error rather than a filename. There is no
-animation to name - the bind pose is the animation.
 
 ---
 
@@ -71,23 +48,18 @@ copypose <animation|sequence|bindpose> <source frame> <start> <end>
          [fadein <frames>] [fadeout <frames>] [position|rotation]
 ```
 
-An option inside `$animation` or `$sequence`. It takes one frame from another
-clip and holds it across frames `<start>` to `<end>` of this one.
-
-Use it to pin part of an animation to a known pose - freezing a weapon hand to
-its idle placement over a reload, or settling the end of a clip onto the pose the
-next one starts from.
+An `$animation` / `$sequence` option.
 
 | Argument | Meaning |
 |---|---|
-| source | The animation or sequence to take the pose from. `bindpose` is a reserved name meaning the model's own bind pose. |
-| source frame | Which frame of that clip to take. |
-| start, end | The frame range of **this** clip the pose is held across. |
-| `fadein <frames>` | Ramp the pose in over this many frames instead of snapping to it. |
-| `fadeout <frames>` | Ramp it back out over this many frames at the end of the range. |
-| `position` / `rotation` | Copy only that channel. Naming neither copies both. |
+| source | The clip to take the pose from. `bindpose` is reserved for the model's bind pose. |
+| source frame | Frame of that clip. |
+| start, end | Frame range of **this** clip the pose is held across. |
+| `fadein <frames>` | Ramp the pose in. |
+| `fadeout <frames>` | Ramp it out at the end of the range. |
+| `position` / `rotation` | Copy only that channel. Neither copies both. |
 
-The trailing clauses may be written in any order.
+Trailing clauses are order-independent and must stay on the same line.
 
 ```
 $animation a_reload "anims/reload.smd" {
@@ -97,25 +69,17 @@ $animation a_reload "anims/reload.smd" {
 ```
 
 > [!IMPORTANT]
-> Keep all `copypose` options on the same line. Its `fadein` and `fadeout`
-> values are in frames; the similarly named sequence options use seconds.
+> `copypose` fades are in **frames**; the `$sequence` `fadein`/`fadeout` options
+> are in seconds.
 
 > [!WARNING]
-> The pose is copied exactly as it stands. If the source clip and this one were
-> imported with different `scale` or `ignorescale` settings, that mismatch is
-> copied straight through and the copied bones will not line up.
+> The pose is copied as-is. A source imported with different `scale` or
+> `ignorescale` settings will not line up.
 
 > [!WARNING]
-> Clips are processed in the order they are declared, so a `copypose` source
-> declared **below** this clip is copied before its own options have run - you
-> get the raw imported clip, not the finished one. The compiler warns when this
-> happens; move the source above to copy the finished pose. A `bindpose` source
-> is exempt.
+> Clips process in declaration order, so a source declared **below** this clip is
+> copied raw, before its own options run. The compiler warns; move the source
+> above. `bindpose` is exempt.
 
-`bindpose` has only frame 0. Asking for any other frame of it is an error
-rather than a silent clamp.
-
-Naming a `$sequence` copies its first blend animation.
-
-Fade lengths are counted in **frames**, not seconds, unlike the `fadein` and
-`fadeout` a `$sequence` takes.
+`bindpose` has only frame 0; any other frame is an error. A `$sequence` source
+copies its first blend animation.

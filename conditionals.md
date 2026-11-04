@@ -1,14 +1,10 @@
 # Conditionals
 
-`$if`, `$elif`, `$ifdef`, `$ifndef` and `$switch` They compile part of a script 
-only when a condition holds, so one script can cover several models, or a debug and 
-a release compile without being copied and edited. `$break` and `$assert` decide
-what happens when a branch is reached.
-
-They work on **script variables** - the names `$definevariable` sets, or that the
-command line passes in. The branch that wins is compiled exactly as if it had
-been typed in place of the `$if`; the branches that lose are skipped entirely and
-never read.
+`$if`, `$elif`, `$ifdef`, `$ifndef` and `$switch` compile part of a script only
+when a condition on **script variables** holds - variables from
+`$definevariable` or the command line. The winning branch is compiled as if typed
+in place; losing branches are never read. `$break` and `$assert` stop the
+compile.
 
 ## Syntax
 
@@ -32,18 +28,13 @@ $ifndef <variable> {
 }
 ```
 
-Every clause takes a `{ }` block. There is no `$endif` - the closing brace ends
-the clause. `$elif` and `$else` are optional, may follow any of the three
-openers, and can be chained as far as needed.
+Every clause takes a `{ }` block; there is no `$endif`. `$elif` and `$else` may
+follow any opener and chain as far as needed. Blocks may nest.
 
-Blocks may contain any commands, including other conditionals.
+## Inside command blocks
 
-## Where a conditional can go
-
-A conditional resolves wherever it is written - at the top level, inside another
-conditional, and **inside a command's own `{ }` block**. The winning branch is
-spliced in place as if its lines had been typed there, so a block can switch
-individual options on and off, not just whole commands.
+A conditional also resolves **inside a command's own `{ }` block**, so a block can
+switch individual options:
 
 ```
 $sequence "walk" "walk_anim" fps 30 {
@@ -57,28 +48,20 @@ $sequence "walk" "walk_anim" fps 30 {
 }
 ```
 
-The same works inside any braced body - `$weightlist`, `$bodygroup`, and the
-rest.
+## $if
 
-## $if - test a value
-
-`$if` evaluates a condition made of variables, values and operators.
-
-A bare word is read as a **variable name**. A quoted string, a number, or
-anything produced by a `$name$` expansion is read as a **value**.
+A bare word is a **variable name**. A quoted string, a number, or a `$name$`
+expansion is a **value**.
 
 | Operator | Meaning |
 |---|---|
 | `==` `!=` | Equal, not equal. |
 | `>` `<` `>=` `<=` | Ordering. |
-| `&&` | Both sides true. |
-| `\|\|` | Either side true. |
+| `&&` | Both true. |
+| `\|\|` | Either true. |
 
-A condition with no operator is just a truth test of the value: `0`, `false` and
-an empty string are false, anything else is true.
-
-If both sides of a comparison are numbers they are compared numerically,
-otherwise they are compared as text.
+With no operator the value is truth-tested: `0`, `false` and an empty string are
+false. Two numbers compare numerically, anything else as text.
 
 ```
 $definevariable game "l4d2"
@@ -90,9 +73,6 @@ $if game == "l4d2" {
 $elif game == "sfm" {
     $vtxformat 1
 }
-$else {
-    $vtxformat 0
-}
 
 $if lods > 2 && game != "sfm" {
     $lod 20 { replacemodel body body_lod1 }
@@ -100,46 +80,32 @@ $if lods > 2 && game != "sfm" {
 ```
 
 > [!IMPORTANT]
-> Operators need a space on each side. `game=="l4d2"` is read as a single word
-> and fails with "an operator needs a space on each side" - write
-> `game == "l4d2"`.
+> Operators need a space on each side. `game=="l4d2"` is one word and fails.
 
-Text comparison is case-sensitive, as are variable names themselves. `"L4D2"`
-and `"l4d2"` are different values.
+Text comparison and variable names are case-sensitive. Parentheses are not
+supported; nest `$if` blocks instead.
 
-Parentheses are not supported in a condition. Where grouping is needed, split the
-test across nested `$if` blocks.
-
-## $ifdef and $ifndef - test for existence
+## $ifdef and $ifndef
 
 ```
 $ifdef <variable> { ... }
 $ifndef <variable> { ... }
 ```
 
-`$ifdef` runs its block when the variable exists at all; `$ifndef` when it does
-not. Both take one bare variable name and nothing else - a comparison belongs
-under `$if`.
+Take one bare variable name. The usual way to default a variable without
+overriding the command line:
 
 ```
 $ifndef surfaceprop {
     $definevariable surfaceprop "flesh"
 }
-
-$ifdef debug_hitboxes {
-    $include "shared/debug_hitboxes.qc"
-}
 ```
 
-This is the usual way to give a variable a default without overwriting one the
-command line already provided.
-
 > [!IMPORTANT]
-> `$ifdef` asks whether the variable **exists**, not whether it is true. A
-> variable set to `0`, `false` or an empty string is still defined, so `$ifdef`
-> takes its branch. Use `$if` to test the value.
+> `$ifdef` tests **existence**, not truth. A variable set to `0`, `false` or
+> an empty string is still defined.
 
-## $switch - pick one of several values
+## $switch
 
 ```
 $switch <variable> {
@@ -153,36 +119,12 @@ $switch <variable> {
 }
 ```
 
-Compiles the one `$case` whose value matches the variable, or the `$default` when
-none does. It is the readable form of a long `$if`/`$elif` chain that keeps
-testing the same variable.
-
-```
-$switch game {
-    $case "l4d2" {
-        $vtxformat 0
-        $surfaceprop "flesh"
-    }
-    $case "tf2" {
-        $vtxformat 0
-    }
-    $case "sfm" {
-        $vtxformat 1
-    }
-    $default {
-    }
-}
-```
-
-The variable is written as a bare name, and it has to be defined above the
-`$switch`. Only one `$case` ever runs - there is no fall-through between them.
+Compiles the matching `$case`, or `$default`. The variable must be defined above
+the `$switch`. No fall-through. Matching is exact text: `1` does not match `1.0`,
+and case matters.
 
 > [!IMPORTANT]
-> A `$default` block is required. Leave it empty if unmatched values should
-> do nothing.
-
-A `$case` is a label, not a condition: the match is exact text, so `1` does not
-match `1.0` and `"L4D2"` does not match `"l4d2"`.
+> `$default` is required. Leave it empty if unmatched values should do nothing.
 
 ## $break and $assert
 
@@ -191,44 +133,26 @@ $break [<message>]
 $assert [<message>]
 ```
 
-`$break` stops reading the script at that line. Everything below it is ignored -
-in this file and in every file that `$include`d it - but the model still compiles
-from what was read up to that point.
-
-`$assert` is the hard version: reaching the line is a compile error, and nothing
-is written.
+`$break` stops reading the script; the model compiles from what was read.
+`$assert` fails the compile. Both print the optional message with file and line.
 
 ```
 $ifndef game {
     $assert "define `game` with -defvar before compiling this script"
 }
-
-$if lods == 0 {
-    $break "no LODs requested, skipping the LOD block"
-}
 ```
 
-Both take an optional message, printed with the file and line.
+> [!IMPORTANT]
+> `$break` ends the whole script, including the parents of an `$include` - it is
+> not "leave this block".
+
+## What gets checked
+
+A variable in a condition must be defined above that line. Every condition in a
+chain is checked even after one has won, so a typo in a later `$elif` is still
+reported. The contents of a losing branch are never read - unknown commands,
+undefined variables and missing files there report nothing.
 
 > [!IMPORTANT]
-> `$break` is not "skip this block". It ends the script for good, including the
-> parents of an `$include`, so nothing after it anywhere is read. Use it to stop
-> early on purpose, not to leave a branch.
-
-## What gets checked, and when
-
-A variable used in a condition must already be defined above that line, or the
-compile fails naming it. Every clause's condition in a chain is checked even
-after an earlier one has won, so a typo in a later `$elif` is still reported.
-
-Only conditions are checked that way. The **contents** of a branch that loses
-are never read at all - undefined variables, unknown commands and missing files
-inside a skipped block cost nothing and report nothing. A block only fails once
-its condition actually selects it.
-
-> [!IMPORTANT]
-> One exception applies when a conditional sits **inside another command's
-> block**: a `$name$` expansion is resolved even in a branch that loses, so the
-> variable it names must exist. Bare variable names in the condition, unknown
-> commands and missing files in a losing branch still cost nothing - only
-> `$name$` expansions are affected.
+> Inside another command's block, `$name$` expansions are resolved even in a
+> losing branch, so their variables must exist.

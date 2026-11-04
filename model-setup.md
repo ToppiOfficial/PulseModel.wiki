@@ -1,18 +1,15 @@
 # Model setup
 
-These commands set the model type, overall position and scale, transparency
-handling, and target VTX format.
+Unified forms of stock model-setup commands. The legacy commands are still
+accepted.
 
-Each folds several stock studiomdl commands into one. The legacy commands still
-work unchanged; these are the unified PulseModel form of the same setup.
-
-| Command | Legacy commands (still accepted) |
+| Command | Legacy commands |
 |---|---|
 | `$modelarchetype` | `$staticprop`, `$simpleprop` |
 | `$transformmodel` | `$origin`, `$scale`, `$upaxis` |
 | `$renderpass` | `$opaque`, `$mostlyopaque` |
-| `$vtxformat` | none - it is new |
-| `$dx80` | none - it is new |
+| `$vtxformat` | none |
+| `$dx80` | none |
 
 ---
 
@@ -22,22 +19,20 @@ work unchanged; these are the unified PulseModel form of the same setup.
 $modelarchetype <character|general|static|simple>
 ```
 
-What kind of model this is. `character` and `general` are the same value and are
-the default.
+`character` and `general` are the same value and are the default.
 
 | Archetype | Result |
 |---|---|
-| `character` / `general` | A full skeletal model. Nothing is stripped. |
-| `static` | A static prop. The skeleton collapses to a single `static_prop` bone and the model is flagged `STATIC_PROP`. |
-| `simple` | One-bone rigid model. The root is renamed `prop_root`, every other bone is orphaned so it collapses away, and every vertex is re-skinned fully onto the root. |
+| `character` / `general` | Full skeletal model. Nothing is stripped. |
+| `static` | Static prop. The skeleton collapses to a single `static_prop` bone and the model is flagged `STATIC_PROP`. |
+| `simple` | One-bone rigid model. The root is renamed `prop_root`, every other bone collapses away, and every vertex is re-skinned fully onto the root. |
 
 > [!WARNING]
-> `static` discards jigglebones, procedural bones and aim-at bones outright, and
-> animations are cut to a single bind-pose clip. Sequences that pointed at
-> anything else are repointed at that clip.
+> `static` discards jigglebones, procedural bones and aim-at bones, and cuts
+> animations to a single bind-pose clip. Sequences that pointed at anything else
+> are repointed at that clip.
 
-`simple` keeps the model animatable as a whole - it still has one real bone that
-sequences can move - where `static` produces a prop the engine never animates.
+`simple` keeps one real bone that sequences can move; `static` is never animated.
 
 ---
 
@@ -47,8 +42,7 @@ sequences can move - where `static` produces a prop the engine never animates.
 $transformmodel [origin <x> <y> <z>] [angles <pitch> <yaw> <roll>] [scale <f>]
 ```
 
-The whole model-space transform in one command. Every clause is optional and
-order-independent, so `$transformmodel origin 0 0 32` is complete on its own.
+Every clause is optional and order-independent.
 
 | Clause | Effect |
 |---|---|
@@ -56,24 +50,18 @@ order-independent, so `$transformmodel origin 0 0 32` is complete on its own.
 | `angles <p> <y> <r>` | Rotate the model, in degrees. |
 | `scale <f>` | Scale everything spatial in the model. |
 
-`scale` reaches every value that means a position or a distance: mesh geometry,
-the skeleton, animation, hitboxes, attachment offsets, eyelid targets, VRD
-procedural bone trigger offsets and VTA morph deltas. Nothing has to be
-pre-scaled to match it.
-
-This is not how stock studiomdl behaves. There, `$scale` misses parts of the
-rig, and a `.vrd` or `.vta` authored at the original size has to be re-exported
-pre-scaled to line up. Here they are scaled on load along with everything else.
+`scale` reaches every position and distance: geometry, skeleton, animation,
+hitboxes, attachment offsets, eyelid targets, VRD trigger offsets and VTA morph
+deltas. Unlike stock `$scale`, a `.vrd` or `.vta` does not need re-exporting at
+the new size.
 
 > [!IMPORTANT]
-> `scale` must be written **before** the first `$rendermesh` or `$sequence`.
-> Scale is baked into each source as it loads, so a source read earlier would
-> silently keep the old scale. Writing it late is a compile error rather than a
-> wrong model.
+> `scale` must be written **before** the first `$rendermesh` or `$sequence`,
+> since scale is baked into each source as it loads. Writing it late is a
+> compile error.
 
-`$origin` and `$scale` are accepted as legacy aliases writing the same slots as
-the `origin` and `scale` clauses. `angles` writes the same slot as `$upaxis`, so
-whichever appears last wins.
+`$origin` and `$scale` write the same slots as `origin` and `scale`. `angles`
+writes the same slot as `$upaxis`; whichever appears last wins.
 
 ---
 
@@ -83,15 +71,11 @@ whichever appears last wins.
 $renderpass <none|opaque|mostlyopaque>
 ```
 
-How the engine should treat the model when sorting translucency.
-
 | Value | Meaning |
 |---|---|
 | `none` | No hint. The default. |
-| `opaque` | The model is fully opaque; skip translucency sorting for it. |
-| `mostlyopaque` | The model is mostly opaque with some translucent parts, and is drawn in two passes. |
-
-`none` restores the default.
+| `opaque` | Fully opaque; translucency sorting is skipped. |
+| `mostlyopaque` | Mostly opaque with some translucent parts; drawn in two passes. |
 
 ---
 
@@ -101,20 +85,16 @@ How the engine should treat the model when sorting translucency.
 $vtxformat <0|1>
 ```
 
-Which `.vtx` layout to write. This has no stock equivalent - studiomdl writes
-whichever layout it was built for.
-
 | Value | Layout | Games |
 |---|---|---|
 | `0` | Legacy strip headers. The default. | TF2, L4D2, GMod, HL2 |
 | `1` | Full strip headers, with topology fields | SFM, CS:GO, Alien Swarm and later |
 
-The `-vtxformat` command-line switch overrides whatever the script says, which is
-how one script builds both layouts.
+The `-vtxformat` switch overrides the script, so one script can build both
+layouts.
 
 > [!WARNING]
-> The wrong layout can compile successfully but will likely crash in the
-> target engine. Choose the layout for the game or tool that will load the model.
+> The wrong layout compiles fine but will likely crash the target engine.
 
 ---
 
@@ -124,14 +104,10 @@ how one script builds both layouts.
 $dx80
 ```
 
-Also write the DirectX 8 `.dx80.vtx` output. By default only the `.dx90.vtx` is
-written. With `$dx80` at the default layout (`$vtxformat 0`), a `.dx80.vtx` is
-written next to it for DirectX 8 hardware: it packs fewer bones per strip (16 vs
-53) and skins flexed geometry in software.
+Also writes a `.dx80.vtx` beside the `.dx90.vtx` at `$vtxformat 0`: 16 bones per
+strip instead of 53, with flexed geometry skinned in software. By default only
+the `.dx90.vtx` is written.
 
-Being format `0` does not mean the target uses DirectX 8: the Left 4 Dead engine
-dropped it even though L4D2 is format `0`, so only add `$dx80` for a game that
-still runs a DirectX 8 path. Format `1` (Alien Swarm and later) never writes a
-`.dx80.vtx`, even with `$dx80`.
-
-The `-dx80` command-line switch forces the same thing, overriding the script.
+Format `0` does not imply a DirectX 8 path - the Left 4 Dead engine dropped it -
+so add `$dx80` only for a game that still has one. Format `1` never writes a
+`.dx80.vtx`. The `-dx80` switch forces it, overriding the script.

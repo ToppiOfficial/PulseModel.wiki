@@ -1,11 +1,7 @@
 # $modelbudget
 
-`$modelbudget` sets the
-compile ceilings for one model: how many bones and how many materials it may end
-up with. Exceeding either is a compile error naming the count.
-
-Its real use is raising the bone ceiling. The default is 255, which is what most
-Source branches expect; a model that genuinely needs more has to say so.
+`$modelbudget` sets the compile ceilings for bones and materials. Exceeding
+either is a compile error naming the count.
 
 ## Syntax
 
@@ -18,32 +14,24 @@ $modelbudget {
 $modelbudget bones <n>
 ```
 
-Braces are optional when setting a single field.
+Braces are optional for a single field.
 
 | Field | Default | Maximum |
 |---|---|---|
 | `bones` | 255 | 1024 |
 | `materials` | 32767 | 32767 |
 
-A value outside `1` to the maximum is rejected at parse time.
-
-```
-$modelbudget bones 320
-```
+Values outside `1` to the maximum are rejected.
 
 ## What is counted
 
 > [!IMPORTANT]
-> The bone budget is checked against the **final** bone count, after every
-> collapse and merge pass has run - not against the bones the sources came in
-> with. A model whose sources carry 400 bones but collapses to 180 passes a
-> budget of 255.
+> The bone budget checks the **final** bone count, after every collapse and
+> merge. Sources with 400 bones that collapse to 180 pass a budget of 255.
 
-Materials are counted the same way, from the model's finished material table.
-Materials reachable only through `$texturegroup` are part of that table, so skins
-count toward the budget.
+Materials are counted from the finished material table, which includes
+`$texturegroup` skins.
 
 > [!WARNING]
-> Raising `bones` past 255 does not make the engine accept the model. The
-> ceiling here is the compiler's; whether the model loads depends on the game
-> branch it is built for. Raise it only when the target is known to handle it.
+> Raising `bones` past 255 only lifts the compiler's ceiling; whether the model
+> loads depends on the game branch.
