@@ -12,22 +12,23 @@ $animationcullmethod aggressive
 ## $bonecullmethod
 
 ```
-$bonecullmethod <aggressive|leafonly|none>
+$bonecullmethod <aggressive|leafonly|skinned|none>
 ```
 
 | Mode | Result |
 |---|---|
 | `aggressive` | Collapses bones nothing needs to preserve, reparenting their children. |
 | `leafonly` | Collapses eligible bones only when childless, repeating until none are left. Completely unreferenced bones are still removed. |
+| `skinned` | `aggressive`, but every bone with LOD 0 vertex weights in any source is kept. |
 | `none` | Keeps skeletal bones, including unreferenced ones. Non-skeletal exporter nodes can still be removed. |
 
-Vertex weights alone do not protect a bone - they move to a surviving ancestor.
-Animation, IK, attachments, hitboxes, bonemerge, procedural bones, flex drivers
-and physics do.
+Outside `skinned`, vertex weights alone do not protect a bone - they move to a
+surviving ancestor. Animation, IK, attachments, hitboxes, bonemerge, procedural
+bones, flex drivers and physics do.
 
 `$donotcollapse <bone>` keeps a bone. `$alwayscollapse` forces collapse even
-under `none`; protected bones still win, and `leafonly` still requires no
-children. Replaces `$nocollapsebones`.
+under `none` and `skinned`; protected bones still win, and `leafonly` still
+requires no children. Replaces `$nocollapsebones`.
 
 `none` cannot restore bones a [`$skinnedbonecull`](rendermesh#skinnedbonecull)
 already removed from a source.
