@@ -33,7 +33,7 @@ $lod 40 {
     decimateallmodel 0.25
     use_skeletalaware_decimation
     removemeshsubstring "detail"
-    replacematerialword "cloth2" "cloth2_general"
+    replacematerialsubstring "cloth2" "cloth2_general"
     collapsejigglebones
     collapseproceduralbones
     nomorphs
@@ -144,20 +144,20 @@ Names match by exact, case-insensitive DMX basename; full stored paths are also
 accepted and take precedence. A registered replacement keeps its resolved full
 path; an unregistered one is written as supplied.
 
-### replacematerialword
+### replacematerialsubstring
 
 ```
-replacematerialword <word> <replacement>
+replacematerialsubstring <substring> <replacement>
 ```
 
-Replaces every material whose base name contains `<word>` (case-insensitive,
-paths ignored). The word must not be empty. The destination must be an existing
+Replaces every material whose base name contains `<substring>` (case-insensitive,
+paths ignored). The substring must not be empty. The destination must be an existing
 render or skin material, matched by full path or basename; a missing destination
 is a compile error.
 
-`replacematerialword "cloth2" "cloth2_general"` replaces `cloth2_metal1` and
+`replacematerialsubstring "cloth2" "cloth2_general"` replaces `cloth2_metal1` and
 `cloth2_fabric`, skipping the destination itself. Explicit `replacematerial`
-entries take precedence, then the first matching word rule. Rules do not chain.
+entries take precedence, then the first matching substring rule. Rules do not chain.
 Only the material changes; UVs and mesh batches stay as they are.
 
 ## Bone options
