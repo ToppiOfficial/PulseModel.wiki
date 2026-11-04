@@ -27,15 +27,15 @@ $modelgroup <name> <mesh-reference> ... [name <display>]
 
 $modelgroup <name> {
     blank
-    mesh [<display>] <mesh-reference> ... [name <display>]
+    studio [<display>] <mesh-reference> ... [name <display>]
     ...
 }
 ```
 
-`studio` is accepted in place of `mesh`. Each `mesh` line is one selectable
-choice, in the order written; `blank` is a choice that draws nothing. Listing
-several render meshes on one line draws them as a single model, so meshes can be
-mixed and matched without exporting a combined file per combination.
+Each `studio` line is one selectable choice, in the order written; `blank` is a
+choice that draws nothing. Listing several render meshes on one line draws them
+as a single model, so meshes can be mixed and matched without exporting a
+combined file per combination.
 
 `blank` needs the `{ }` form - a single-choice inline part with nothing to draw
 is meaningless and is rejected.
@@ -53,9 +53,9 @@ $modelgroup base body head
 
 $modelgroup headwear {
     blank
-    mesh cap
-    mesh helmet
-    mesh helmet visor name "helmet_full"
+    studio cap
+    studio helmet
+    studio helmet visor name "helmet_full"
 }
 ```
 
@@ -74,8 +74,8 @@ $modelgroup "body" "meshes/body.dmx"
 
 $modelgroup headwear {
     blank
-    mesh "meshes/cap.smd" name "cap"
-    mesh "meshes/helmet.fbx" name "helmet"
+    studio "meshes/cap.smd" name "cap"
+    studio "meshes/helmet.fbx" name "helmet"
 }
 ```
 
@@ -92,7 +92,7 @@ $rendermesh helmet "meshes/helmet.fbx" {
 }
 $modelgroup headwear {
     blank
-    mesh helmet "meshes/visor.dmx" name "helmet_full"
+    studio helmet "meshes/visor.dmx" name "helmet_full"
 }
 ```
 
@@ -120,13 +120,13 @@ $modelgroup headwear {
 The name shown in SFM for each choice comes from, in order:
 
 1. `name <display>`, written anywhere on the line.
-2. A leading word on a `mesh` line that is neither a `$rendermesh` name nor a supported source filename.
+2. A leading word on a `studio` line that is neither a `$rendermesh` name nor a supported source filename.
 3. Otherwise the mesh references (aliases or filenames) joined with `_`.
 
 ```
-mesh helmet_visor helmet      -> "helmet_visor"  (leading word)
-mesh helmet visor name "full" -> "full"
-mesh helmet visor             -> "helmet_visor"  (joined)
+studio helmet_visor helmet      -> "helmet_visor"  (leading word)
+studio helmet visor name "full" -> "full"
+studio helmet visor             -> "helmet_visor"  (joined)
 ```
 
 Automatically generated names are lowercased, and any character that is not a letter, digit, `_` or `-`
@@ -145,7 +145,7 @@ generated name containing a source path and extension.
 ## Ordering
 
 The order of the `$modelgroup` commands is the body part index that
-`SetBodygroup`'s first argument takes, and the order of `mesh` lines inside a
+`SetBodygroup`'s first argument takes, and the order of `studio` lines inside a
 group is the choice index. Reordering the script reorders both.
 
 > [!CAUTION]
@@ -155,7 +155,7 @@ group is the choice index. Reordering the script reorders both.
 
 ## Merging meshes on one line
 
-`mesh a b c` combines those render meshes into one selectable model. Morphs
+`studio a b c` combines those render meshes into one selectable model. Morphs
 with the same name affect all merged parts together.
 
 > [!WARNING]
@@ -170,6 +170,6 @@ These fail the compile rather than being silently accepted:
 - Two `$modelgroup` blocks sharing a name.
 - A mesh reference that is neither a declared `$rendermesh` nor an explicit `.smd`, `.dmx`, or `.fbx` filename.
 - A direct file that cannot be found or loaded.
-- The same render-mesh alias or identical direct filename listed twice on one `mesh` line.
-- A `mesh` line with no valid mesh reference on it.
+- The same render-mesh alias or identical direct filename listed twice on one `studio` line.
+- A `studio` line with no valid mesh reference on it.
 - Naming one choice twice.
