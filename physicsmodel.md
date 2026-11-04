@@ -226,14 +226,39 @@ here.
 | Field | Effect |
 |---|---|
 | `massbias <f>` | Scales this body's share of the model's total mass. |
+| `mass <kg>` | Gives this body exactly this mass, on top of `$mass`. Must be greater than 0. |
 | `inertia <f>` | Inertia for this body. |
 | `damping <f>` | Linear damping for this body. |
 | `rotdamping <f>` | Rotational damping for this body. |
 | `skip` | This bone gets no physics body at all. |
 | `mergeinto <bone>` | Folds this bone's geometry into another body. |
 
-`skip` and `mergeinto` on one bone is an error - pick one - as is writing the
-same field twice for a bone.
+`skip` and `mergeinto` on one bone is an error - pick one - as is `mass` with
+`massbias`, or writing the same field twice for a bone.
+
+### Fixed mass
+
+Bodies without `mass` split `$mass` by volume and `massbias` as usual. Each body
+with `mass` gets exactly that value and adds it to the model's total, so the other
+bodies keep their masses:
+
+```
+$physicsmodel {
+    $physicsshape fromfile "meshes/character_phys.dmx"
+    $mass 85
+    $physicsmarkup "tail_1" mass 6
+}
+```
+
+The template bodies still share 85 kg, `tail_1` weighs 6 kg, and the model totals
+91 kg. The collision file stores this as an ordinary `massbias` and total mass.
+
+When every body has `mass`, the total is their sum and `$mass` is unused. Under
+`$automass`, `mass` is ignored with a warning.
+
+> [!WARNING]
+> A body without `mass` on an otherwise all-`mass` model takes the whole `$mass`
+> alone - 1 kg if `$mass` is not written.
 
 ## $physicscollide and $physicsnocollide
 
@@ -256,7 +281,7 @@ two bones does not matter. Use it to stop limbs passing through the torso.
 
 | Command | Default | Effect |
 |---|---|---|
-| `$mass <kg>` | `1` | Total mass of the model, split across its bodies. |
+| `$mass <kg>` | `1` | Total mass shared across the bodies that have no `mass` markup. |
 | `$automass` | off | Derives mass from the collision volume instead. |
 | `$masscenter <x> <y> <z>` | - | Forces the center of mass. |
 | `$rootbone <bone>` | - | The bone the ragdoll hierarchy is built from. |
