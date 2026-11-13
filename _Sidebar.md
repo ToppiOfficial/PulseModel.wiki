@@ -6,6 +6,7 @@
 - [Cull methods](cull-methods)
 - [$modelbudget](modelbudget)
 - [$forcewritevertexdata](forcewritevertexdata)
+- [$fitboneweights](fitboneweights)
 - [DMX rig import](datamodel-import)
 
 **Geometry**

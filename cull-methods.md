@@ -28,7 +28,8 @@ bones, flex drivers and physics do.
 
 `$donotcollapse <bone>` keeps a bone. `$alwayscollapse` forces collapse even
 under `none` and `skinned`; protected bones still win, and `leafonly` still
-requires no children. Replaces `$nocollapsebones`.
+requires no children. Replaces `$nocollapsebones`. The `-ignorealwayscollapse`
+switch drops every `$alwayscollapse` in the script.
 
 `none` cannot restore bones a [`$skinnedbonecull`](rendermesh#skinnedbonecull)
 already removed from a source.

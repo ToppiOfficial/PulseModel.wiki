@@ -59,6 +59,7 @@ necessarily supported.
 | [Cull methods](cull-methods) | `$bonecullmethod`, `$flexcullmethod`, `$animationcullmethod` |
 | [$modelbudget](modelbudget) | Bone and material ceilings |
 | [$forcewritevertexdata](forcewritevertexdata) | `.vvd`/`.vtx` for a model with no geometry |
+| [$fitboneweights](fitboneweights) | [experimental] Refit the weights when reducing 4+ influences to 3 |
 | [DMX rig import](datamodel-import) | `$datamodeljoints`, `$datamodelflexes` |
 
 ## Script structure
