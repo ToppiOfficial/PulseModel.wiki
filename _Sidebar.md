@@ -24,7 +24,6 @@
 - [$driverbone](driverbone)
 - [$driveraimat](driveraimat)
 - [$realignbone](realignbone)
-- [$culljigglebones](culljigglebones)
 - [$attachment](attachment)
 
 **Face**
