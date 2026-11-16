@@ -56,7 +56,7 @@
 
 **Subtools**
 
-- [vmd2valvebiped](vmd2valvebiped)
+- [vmd2valvebiped](vmd2valvebiped) (deprecated)
 
 **Obsolete**
 

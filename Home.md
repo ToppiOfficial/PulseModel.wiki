@@ -59,7 +59,7 @@ necessarily supported.
 | [Cull methods](cull-methods) | `$bonecullmethod`, `$flexcullmethod`, `$animationcullmethod` |
 | [$modelbudget](modelbudget) | Bone and material ceilings |
 | [$forcewritevertexdata](forcewritevertexdata) | `.vvd`/`.vtx` for a model with no geometry |
-| [$fitboneweights](fitboneweights) | [experimental] Refit the weights when reducing 4+ influences to 3 |
+| [$fitboneweights](fitboneweights) | Refit the weights when reducing 4+ influences to 3 (on by default, `0` = off) |
 | [DMX rig import](datamodel-import) | `$datamodeljoints`, `$datamodelflexes` |
 
 ## Script structure
@@ -82,7 +82,7 @@ necessarily supported.
 
 | Page | |
 |---|---|
-| [vmd2valvebiped](vmd2valvebiped) | MMD motion (`.vmd`) onto a ValveBiped skeleton, as DMX or a compiled `.mdl` |
+| [vmd2valvebiped](vmd2valvebiped) | Deprecated. MMD motion (`.vmd`) onto a ValveBiped skeleton, as DMX or a compiled `.mdl` |
 
 ## Obsolete
 

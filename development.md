@@ -52,5 +52,6 @@ recompile. Analysis does not provide content hashes.
 an `arguments` array containing model paths and decompiler options, and reports
 written files with `@output` records.
 
-`vmd2valvebiped -api` supports `capabilities`, `motion` and `camera`. These use
-the same protocol; inspect capabilities before using optional conversion features.
+`vmd2valvebiped -api` (deprecated) supports `capabilities`, `motion` and `camera`.
+These use the same protocol; inspect capabilities before using optional conversion
+features.

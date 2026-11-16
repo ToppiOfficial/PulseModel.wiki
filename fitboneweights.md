@@ -1,40 +1,33 @@
-# $fitboneweights [experimental]
+# $fitboneweights
 
 ```
 $fitboneweights [poses]
 ```
 
-Vertices with more than three bone influences are reduced to three by re-solving
-the weights, instead of keeping the three largest and rescaling them. The bones
-kept are the same three; only their weights change. The new weights are
-non-negative, sum to 1, and are chosen to match the full-weight skin over
-`poses` random poses (default 256, range 1 to 4096). Vertices with three or
-fewer influences are untouched, and the file format is unchanged.
+Vertices with more than three bone influences keep their three largest bones, but
+the weights are re-solved instead of rescaled. They stay non-negative and sum to
+1, and are fitted so the skinned position and normal match the full-weight skin
+over `poses` random poses (default 2048, range 0 to 4096). Vertices with three or
+fewer influences are untouched.
 
-```
-$modelname "characters/example.mdl"
-$fitboneweights
-```
+On by default. `$fitboneweights 0` keeps the three largest weights. `$staticprop`
+and `$simpleprop` models skip it.
 
-`-fitboneweights [poses]` on the command line does the same and overrides the
-script's pose count. A bare switch uses the default.
+`-fitboneweights [poses]` on the command line overrides the script; a bare switch
+uses the default.
 
 ## Poses
 
-Every bone is rotated at random, about 8 degrees deviation per axis, each on top
-of its parent's rotation, so deep chains swing further at the tip. The poses use
-a fixed seed and do not come from the model's animations, so a given model and
-pose count always compile to the same weights.
+Every bone is rotated at random, about 8 degrees per axis on top of its parent's
+rotation. The poses use a fixed seed and ignore the model's animations, so a model
+and pose count always compile to the same weights.
 
-Bones the engine translates are also moved: a `$driverbone` helper whose
-triggers shift its position, and a `$jigglebone` with `has_base_spring` or
-`boing`. Base-spring offsets stay inside the bone's base limits and every
-nudge is capped at 1 unit. Plain `is_flexible` and `is_rigid` jigglebones and
-rotation-only procedural bones are posed by rotation alone.
-
-More poses only reduce sampling noise; compile time barely moves, since the
-pose sums are tabulated once per bone pair.
+Bones the engine translates are moved too: `$driverbone` helpers whose triggers
+shift position, and `$jigglebone`s with `has_base_spring` or `boing`, capped at 1
+unit and inside the base limits. Other jigglebones and rotation-only procedural
+bones are posed by rotation alone.
 
 > [!NOTE]
-> Weights on affected vertices differ from studiomdl. The fit minimizes
-> position error only, so normals are not optimized directly.
+> Weights on affected vertices differ from studiomdl. Under extreme poses (around
+> 90 degrees on every bone at once) normals can end up slightly worse than with the
+> top three weights.

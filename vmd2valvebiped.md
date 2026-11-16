@@ -1,8 +1,11 @@
 # vmd2valvebiped
 
+> [!WARNING]
+> Deprecated. vmd2valvebiped is no longer developed. It is off by default in the
+> build (`-DPULSE_BUILD_VMD2VALVEBIPED=ON` to build it) and not in the release zips.
+
 Retargets MikuMikuDance motion (`.vmd`) onto a ValveBiped skeleton, writing DMX
-clips, or compiling them into an animation-only `.mdl` + `.ani`. Ships in
-`PulseModel/subtools/`.
+clips, or compiling them into an animation-only `.mdl` + `.ani`.
 
 The `-mdl` supplies the proportions and must carry `$ikchain`s ending at
 `ValveBiped.Bip01_L_Foot` and `ValveBiped.Bip01_R_Foot`, or the tool refuses to
@@ -18,6 +21,7 @@ vmd2valvebiped -vmd <file> [-vmd <file>...] -mdl <file> [options]
 |---|---|
 | `-vmd <file>` | Motion to retarget. Repeatable; every clip uses the same `-mdl` and `-pmx`. |
 | `-mdl <file>` | ValveBiped model giving the proportions and leg `$ikchain`s. |
+| `-rig <file>` | SFM auto-rigger script (`.py`) for a `-mdl` that is not ValveBiped; see [SFM rig script](#sfm-rig-script). `-mdl` then needs no `$ikchain`. |
 | `-pmx <file>` | MMD model the motion was authored for; its rest pose replaces the built-in skeleton. |
 | `-armangle <deg>` | Arm droop of the built-in rest pose. Default `35`. Ignored with `-pmx`. |
 | `-o <file>` | Output `.dmx` for a single `-vmd`. Default: beside the `.vmd`. Not allowed with several `-vmd` or `-compile`. |
@@ -82,6 +86,27 @@ it. A standard bone missing from a `.pmx` is held on its parent and listed.
 > A clip over 5000 frames is resampled, not cut: the frame rate drops to the
 > highest whole fps that fits, keeping the length. 5998 frames becomes 4998 at
 > 25 fps. `-uncompressanim` keeps 30 fps for branches that accept more.
+
+## SFM rig script
+
+`-rig` retargets onto a model with its own bone names, using the script SFM
+rigs it with. The script is read, never run. It must end in the auto-rigger's
+call, `BuildRig(num, toe, collar, boneList, footroll, fingers, handpreset)`, with
+literal `num`, `True` or `False` options and a quoted bone list.
+
+- The bone list names the skeleton: pelvis, up to four spine slots, neck, head, then each
+  side's thigh, calf, foot, toe, clavicle, upper arm, forearm and hand. Names that
+  the model lacks are listed and stop the run.
+- Spine slots that are not ancestors of the neck are dropped; the last one kept takes the
+  chest (`上半身2`), the others `上半身`.
+- Travel goes on the bone above both the pelvis and the first spine bone, so a
+  model whose spine is not under its pelvis moves as one piece.
+- Legs bend toward the script's knee direction: foot to toe with `toe` on, otherwise
+  the way the hands face. No `$ikchain` is needed.
+- With `fingers` on, the hand's children in bone order are thumb to pinky, each
+  followed down its first child up to three joints. A hand with other children
+  (helpers, attachments) shifts this; the run prints the finger count per hand.
+- The forearm roll transfer into the hand is off; twist helpers hold their bind pose.
 
 ## -compile
 
