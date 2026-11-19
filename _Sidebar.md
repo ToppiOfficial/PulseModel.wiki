@@ -46,7 +46,6 @@
 - [Conditionals](conditionals)
 - [$include](include)
 - [Search directories](search-dirs)
-- [QCZip packages](qczip)
 
 **Compiler**
 

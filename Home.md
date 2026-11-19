@@ -68,7 +68,6 @@ necessarily supported.
 |---|---|
 | [Conditionals](conditionals) | `$if`, `$elif`, `$ifdef`, `$ifndef`, `$switch`, `$break`, `$assert` |
 | [$include](include) | Prefabs, `localdir`, `optional` |
-| [QCZip packages](qczip) | Bundle a QC and its sources for compilation |
 | [Search directories](search-dirs) | `$addsearchdir`, `$addincludesearchdir` |
 
 ## Compiler
