@@ -14,7 +14,7 @@ necessarily supported.
 
 | Page | Commands |
 |---|---|
-| [Render meshes](rendermesh) | `$rendermesh`, its load options and `$meshedit` |
+| [Render meshes](rendermesh) | `$rendermesh`, its load options, `$meshedit` and `$skeletonedit` |
 | [Model groups](modelgroup) | `$modelgroup` - bodyparts, bodygroups and direct source files |
 | [Mesh sort order](meshsortorder) | `$meshsortorder` |
 | [Texture groups](texturegroup) | `$texturegroup` - skins |

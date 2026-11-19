@@ -63,7 +63,7 @@ $modelgroup headwear {
 }
 ```
 
-- **No editing block.** `$exceptionlist`, `$skinnedbonecull`, `$meshedit`,
+- **No editing block.** `$exceptionlist`, `$meshedit`, `$skeletonedit`,
   `$decimate`, `$nomorph`, `$vta` and `$vca` need a `$rendermesh`. Model-wide
   commands and LOD options still apply.
 - **Private source.** Each direct reference loads its own copy, like an unedited

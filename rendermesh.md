@@ -45,12 +45,11 @@ on one entry never affect another.
 ```
 $rendermesh <name> "<file>" {
     $exceptionlist [inclusive|exclusive] { <mesh name> ... }
-    $skinnedbonecull <aggressive|tree>
-    $scalebone <bone> <factor> [x] [y] [z]
     $decimate <factor>
     $decimatemesh <factor> <mesh> [<mesh> ...]
     $use_skeletalaware_decimation
     $meshedit [ignoreselectwarn] { <operation> ... }
+    $skeletonedit [ignoreselectwarn] { <operation> ... }
     $nomorph
     $vta "<file>" { flex "<name>" frame <index> [position <f>] [decay <f>] ... }
     $vca "<file>" [<controller name>]
@@ -77,50 +76,6 @@ $rendermesh head "meshes/character.dmx" {
 > [!WARNING]
 > DMX and FBX only. An SMD has no named meshes, so this is an error there - use
 > `$selectmaterial` in a [`$meshedit`](#meshedit) block.
-
-### $skinnedbonecull
-
-```
-$skinnedbonecull <aggressive|tree>
-```
-
-Drops every bone no vertex of this mesh is weighted to.
-
-| Mode | Result |
-|---|---|
-| `tree` | Keeps the parent chain above each skinned bone. |
-| `aggressive` | Keeps only skinned bones; a dropped parent's transform is folded into what remains below it. |
-
-Runs after every `$meshedit` block, so bones skinned only by deleted geometry are
-dropped too. This is in addition to the normal bone collapse; bones kept by
-attachments, hitboxes, `$definebone` or `$donotcollapse` survive as usual.
-
-### $scalebone
-
-```
-$scalebone <bone> <factor> [x] [y] [z]
-```
-
-Scales a bone around its own origin, along its bind-pose axes, and bakes the
-result into this mesh - pose-mode scale plus apply, as in Blender. Vertices move
-by their weight on the bone and its children; normals, tangents, morph deltas and
-child bone positions follow.
-
-No axes scales all three; listed axes limit it to those. `<factor>` must be
-greater than 0, and an unknown bone is an error. Repeatable. A child's
-`$scalebone` stacks on its parent's, regardless of line order.
-
-```
-$rendermesh body "meshes/body.dmx" {
-    $scalebone "ValveBiped.Bip01_Head1" 1.3
-    $scalebone "ValveBiped.Bip01_L_UpperArm" 2
-    $scalebone "ValveBiped.Bip01_L_Forearm" 0.5 y
-}
-```
-
-> [!NOTE]
-> When a child's axes don't line up with its parent's, a non-uniform parent
-> scale shears the child, as it does in Blender.
 
 ### $decimate
 
@@ -172,8 +127,8 @@ $meshedit [ignoreselectwarn] {
 
 An ordered list of operations on a vertex selection, one per line; the leading
 `$` is optional. Each block starts with the **whole mesh selected**. Blocks are
-repeatable and run in script order, after `$scalebone` and decimation and before
-`$skinnedbonecull`.
+repeatable and run in script order, interleaved with
+[`$skeletonedit`](#skeletonedit) blocks, after decimation.
 
 `ignoreselectwarn` suppresses unmatched-selection warnings for this block only.
 
@@ -275,6 +230,93 @@ $meshedit {
 Weights must be `0` to `1`, and an unknown bone is an error. A vertex that cannot
 take the edit - no other influence to absorb it, or at the influence limit - is
 left unchanged and counted in a warning.
+
+### $skeletonedit
+
+```
+$skeletonedit [ignoreselectwarn] {
+    <operation> [arguments]
+    ...
+}
+```
+
+An ordered list of operations on a bone selection, one per line; the leading `$`
+is optional. Each block starts with **nothing selected**. Blocks are repeatable and
+run in script order, interleaved with `$meshedit` blocks, so a `$meshedit` written
+after a `$skeletonedit` sees the edited skeleton. Bones are matched
+case-insensitively and edits apply to this mesh's skeleton only.
+
+`ignoreselectwarn` suppresses unmatched-selection warnings for this block only.
+
+```
+$rendermesh body "meshes/body.dmx" {
+    $skeletonedit {
+        $selectbonesubstring "_helper"
+        $collapsebone
+        $scalebone "ValveBiped.Bip01_Head1" 1.3
+    }
+}
+```
+
+#### Selection
+
+| Operation | Selects |
+|---|---|
+| `$selectbone [mode] <bone>` | One bone. |
+| `$selectbonetree [mode] <bone>` | The bone and every descendant. |
+| `$selectbonesubstring [mode] <text>` | Every bone whose name contains the text. |
+| `$selectunskinnedbones [mode] [keepparents]` | Bones no vertex of the mesh is weighted to. `keepparents` leaves out unskinned bones that have a skinned descendant. |
+| `$invertselection` | Flips the selection. |
+
+`mode` is `add` (default), `subtract` or `intersect`, written before or after the
+name. An empty match warns unless `ignoreselectwarn` is set. Selection does not
+carry between blocks; `$collapsebone` clears it.
+
+#### Edits
+
+| Operation | Effect |
+|---|---|
+| `$realignbone [origin <x y z>] [angles <p y r>] [worldaxes] [absolute] [affectchildren] [affectmeshes]` | Moves or rotates the rest frame of every selected bone. |
+| `$collapsebone` | Removes the selected bones. |
+| `$createbone <name> <parent> <x y z> <p y r> [selected]` | Adds a bone. |
+| `$scalebone <bone> <factor> [x] [y] [z] [affectchildren]` | Scales a bone and bakes it into the mesh. |
+
+`$realignbone` takes the same origin, angle, `worldaxes` and `absolute` rules as
+the global [`$realignbone`](realignbone). Vertices stay where they are unless
+`affectmeshes` is set, in which case the vertices weighted to the bone move with
+it. Children stay where they are unless `affectchildren` is set, which carries the
+whole subtree.
+
+`$collapsebone` hands each removed bone's weights to its nearest unselected
+ancestor and re-parents its children there at their current pose. Collapsing a
+weighted bone with no ancestor, or every bone, is an error.
+
+`$createbone` takes `""` as the parent for a root bone. The origin and angles are
+relative to the parent. The new bone carries no weights; `selected` adds it to
+the selection. A name that already exists is an error.
+
+`$scalebone` scales around the bone's own origin along its bind-pose axes - pose
+scale plus apply, as in Blender. Only vertices weighted to the bone move, with
+their normals, tangents and morph deltas. `affectchildren` scales the whole
+subtree and moves the child bone origins with it. No axes scales all three; listed
+axes limit it to those. `<factor>` must be greater than 0, and an unknown bone is
+an error.
+
+```
+$skeletonedit {
+    $selectunskinnedbones keepparents
+    $collapsebone
+}
+```
+
+Drops every bone the mesh does not need, keeping the parent chain above each
+skinned bone.
+
+> [!WARNING]
+> Nothing checks the edited skeleton against animations, `$ikchain`, `$attachment`
+> or procedural bones. Collapsing a bone one of them names fails the compile or
+> leaves it detached. This is in addition to the normal bone collapse: bones kept
+> by attachments, hitboxes, `$definebone` or `$donotcollapse` survive it.
 
 ### $nomorph
 

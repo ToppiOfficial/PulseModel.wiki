@@ -31,7 +31,7 @@ under `none` and `skinned`; protected bones still win, and `leafonly` still
 requires no children. Replaces `$nocollapsebones`. The `-ignorealwayscollapse`
 switch drops every `$alwayscollapse` in the script.
 
-`none` cannot restore bones a [`$skinnedbonecull`](rendermesh#skinnedbonecull)
+`none` cannot restore bones a [`$skeletonedit`](rendermesh#skeletonedit)
 already removed from a source.
 
 ## $flexcullmethod

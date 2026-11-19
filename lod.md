@@ -249,4 +249,4 @@ mesh batch counts.
 - LOD geometry goes through the same bone remap as the rest of the model.
 - `$lod` cannot restore bones already removed by
   [`$bonecullmethod`](cull-methods) or
-  [`$skinnedbonecull`](rendermesh#skinnedbonecull).
+  [`$skeletonedit`](rendermesh#skeletonedit).
