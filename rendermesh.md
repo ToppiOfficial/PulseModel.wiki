@@ -313,10 +313,10 @@ Drops every bone the mesh does not need, keeping the parent chain above each
 skinned bone.
 
 > [!WARNING]
-> Nothing checks the edited skeleton against animations, `$ikchain`, `$attachment`
-> or procedural bones. Collapsing a bone one of them names fails the compile or
-> leaves it detached. This is in addition to the normal bone collapse: bones kept
-> by attachments, hitboxes, `$definebone` or `$donotcollapse` survive it.
+> The edited skeleton is not checked against animations or against commands that
+> name bones, such as `$ikchain`. Removing a bone one of them depends on can fail
+> the compile (an `$ikchain` that loses its parent bone does) or change the result;
+> the outcome depends on the command.
 
 ### $nomorph
 
