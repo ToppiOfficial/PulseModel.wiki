@@ -19,7 +19,7 @@ logs go to stderr. Responses start with `@api` and finish with
 | `preview` | `script`, optional `arguments`, `files` | Compile and return model files through the API instead of writing them to disk. |
 | `rename` | `arguments` | Write an existing compiled model under a new model name. |
 
-`arguments` is an array of CLI argument strings. `script` is the QC or QCZip path.
+`arguments` is an array of CLI argument strings. `script` is the QC path.
 For `analyze` and `preview`, `files` maps absolute script/include paths to unsaved
 text. Relative references resolve as if that text were saved at those paths.
 `compile` reads saved files and does not accept `files`.
@@ -41,7 +41,6 @@ chunks. Decode and concatenate the chunks for each file.
 
 `@dependency` records give each file's `kind` and `path`; compilation adds a
 16-digit FNV-1a 64-bit `hash`. `@dependencies` reports whether the list is complete.
-Packaged members also have an `archive` path; their hash is the archive's hash.
 
 Track compiler arguments as well as dependency content when deciding whether to
 recompile. Analysis does not provide content hashes.

@@ -21,4 +21,4 @@ attachment slot, a hitbox import or a flex rule - read the output.
 
 ## Input formats
 
-`.qc` scripts, or [`.qczip`](qczip) packages.
+`.qc` scripts.
