@@ -7,6 +7,8 @@ All are top-level and collected after the whole script is read, so their
 position relative to `$rendermesh` does not matter.
 
 - [`$flexcontroller`](#flexcontroller)
+- [`$flex2way`](#flex2way)
+- [`$flexnway`](#flexnway)
 - [`$flexrule`](#flexrule)
 - [`$flexlocalvar`](#flexlocalvar)
 - [`$flexcorrective`](#flexcorrective)
@@ -32,6 +34,50 @@ $flexcontroller eyes  range -45 45 eyes_updown eyes_rightleft
 ```
 
 Redeclaring a controller warns and keeps the first declaration.
+
+---
+
+## $flex2way
+
+```
+$flex2way <group> [range <min> <max>] <controller> <morphNeg> <morphPos>
+```
+
+One slider split across two morphs: below zero drives `morphNeg`, above zero
+drives `morphPos`, each by the slider's magnitude. `range` defaults to `-1 1`.
+The model carries a native 2-way remap, so the slider shows as one control in
+HLMV.
+
+```
+$flex2way brow range -1 1 brow_ud brow_down brow_up
+```
+
+Exactly two morphs.
+
+---
+
+## $flexnway
+
+```
+$flexnway <group> [range <min> <max>] <controller> <morph> <morph> <morph> [<morph>...]
+```
+
+Creates `<controller>` (`range` defaults to `0 1`) and `multi_<controller>`
+(`-1 1`). The morphs are spaced evenly along `multi_<controller>` in the order
+listed. Each peaks at its own position, crosses its neighbours linearly, and the
+two ends hold full value past the extremes. Every morph is scaled by
+`<controller>`.
+
+```
+$flexnway mouth vowel mouth_a mouth_i mouth_o mouth_u
+```
+
+At least three morphs; use `$flex2way` for two.
+
+For both commands, the morphs must exist in a `$rendermesh` used by a body.
+Each morph belongs to one remap, and a morph already driven by a `$flexrule`,
+a `$flexcorrective` or a `$datamodelflexes` rig is a compile error. Controller
+names must be unique. `$renamemorph` applies to the listed names.
 
 ---
 

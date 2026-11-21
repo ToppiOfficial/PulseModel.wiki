@@ -34,7 +34,7 @@ necessarily supported.
 
 | Page | Commands |
 |---|---|
-| [Flex](flex) | `$flexcontroller`, `$flexrule`, `$flexlocalvar`, `$flexcorrective`, `$flexdominate`, `$morphsplitstereo`, `$wrinklescale` |
+| [Flex](flex) | `$flexcontroller`, `$flex2way`, `$flexnway`, `$flexrule`, `$flexlocalvar`, `$flexcorrective`, `$flexdominate`, `$morphsplitstereo`, `$wrinklescale` |
 | [Eyes](eyes) | `$eyeposition`, `$eyeball`, `$eyelid` |
 
 ## Physics and hitboxes
